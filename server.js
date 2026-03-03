@@ -283,7 +283,7 @@ app.post("/signup", async (req, res) => {
         console.error("❌ ERROR: Email failed to send:", err);
     });
 
-    return res.status(201).json({ success: true, message: "You're on the waitlist!" });
+    return res.status(201).json({ success: true, message: "You're on the waitlist! (Log V2)" });
 });
 
 // GET /stats — Public count for frontend
