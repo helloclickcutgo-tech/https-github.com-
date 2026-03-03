@@ -203,13 +203,20 @@ function buildWelcomeEmail(name, position) {
 
 // ── SEND WELCOME EMAIL ──
 async function sendWelcomeEmail(name, email, position) {
-    if (!process.env.GMAIL_USER || !process.env.GMAIL_PASS) return;
+    console.log(`✉️ Starting email process for: ${email}`);
+    console.log(`Debug - GMAIL_USER exists: ${!!process.env.GMAIL_USER}`);
+    console.log(`Debug - GMAIL_PASS exists: ${!!process.env.GMAIL_PASS}`);
 
-    // Create a fresh transporter for each email — more robust for cloud environments
+    if (!process.env.GMAIL_USER || !process.env.GMAIL_PASS) {
+        console.log("❌ Email credentials MISSING in environment");
+        return;
+    }
+
     const freshTransporter = nodemailer.createTransport({
         host: "smtp.gmail.com",
         port: 465,
         secure: true,
+        connectionTimeout: 10000, // 10s limit
         auth: {
             user: process.env.GMAIL_USER,
             pass: process.env.GMAIL_PASS,
@@ -217,13 +224,14 @@ async function sendWelcomeEmail(name, email, position) {
     });
 
     try {
+        console.log(`✉️ Sending mail via SMTP...`);
         await freshTransporter.sendMail({
             from: `"ClickCutGo" <${process.env.GMAIL_USER}>`,
             to: email,
             subject: `🎉 You're #${position} on the ClickCutGo Waitlist, ${name}!`,
             html: buildWelcomeEmail(name, position),
         });
-        console.log(`✉️  Welcome email sent to: ${email}`);
+        console.log(`✅ Welcome email sent to: ${email}`);
     } catch (err) {
         console.error(`❌ Email failed for ${email}:`, err.message);
     }
