@@ -16,11 +16,11 @@ app.use(express.json());
 
 // ── JSON "DATABASE" HELPERS ──
 function readDB() {
-    if (!fs.existsSync(DB_FILE)) fs.writeFileSync(DB_FILE, JSON.stringify([]));
-    return JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
+  if (!fs.existsSync(DB_FILE)) fs.writeFileSync(DB_FILE, JSON.stringify([]));
+  return JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
 }
 function writeDB(data) {
-    fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
+  fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
 }
 
 console.log("Database ready — signups.json");
@@ -29,7 +29,7 @@ console.log("Database ready — signups.json");
 
 // ── EMAIL TEMPLATE ──
 function buildWelcomeEmail(name, position) {
-    return `<!DOCTYPE html>
+  return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
@@ -44,17 +44,17 @@ function buildWelcomeEmail(name, position) {
 
           <!-- TOP ORANGE BAR -->
           <tr>
-            <td style="background:linear-gradient(90deg,#ff4d00,#ff7a38);height:4px;"></td>
+            <td style="background:linear-gradient(90deg,#e63900,#ff5c33);height:4px;"></td>
           </tr>
 
           <!-- HEADER -->
           <tr>
             <td align="center" style="padding:40px 40px 28px;">
-              <div style="font-size:22px;font-weight:800;letter-spacing:-0.03em;color:#f4efe8;">
-                Click<span style="color:#ff4d00;">Cut</span>Go
+              <div style="font-size:24px;font-weight:800;letter-spacing:-0.03em;color:#f4efe8;font-family:sans-serif;">
+                Click<span style="color:#e63900;">cut</span>go
               </div>
               <div style="font-size:10px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:rgba(244,239,232,0.3);margin-top:4px;">
-                Hyderabad's Instant Reel Studio
+                India's Instant Reel Studio
               </div>
             </td>
           </tr>
@@ -68,8 +68,9 @@ function buildWelcomeEmail(name, position) {
               <h1 style="margin:0 0 16px;font-size:32px;font-weight:800;line-height:1.1;color:#f4efe8;letter-spacing:-0.02em;">
                 Welcome to the<br/>waitlist, ${name}!
               </h1>
+              <div style="display:inline-block;background:rgba(255,77,0,0.1);border:1px solid rgba(255,77,0,0.3);color:#ff4d00;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:16px;">⚡ 10-Min Instant Delivery</div>
               <p style="margin:0;font-size:15px;line-height:1.8;color:rgba(244,239,232,0.55);max-width:380px;">
-                You're officially on the ClickCutGo waitlist. We'll notify you the moment we go live in Hyderabad.
+                You're officially on the ClickCutGo waitlist. We're bringing <strong style="color:#ffffff;">10-minute delivery</strong> and exclusive early-bird pricing to your city soon. 🎁
               </p>
             </td>
           </tr>
@@ -137,14 +138,96 @@ function buildWelcomeEmail(name, position) {
                     <table cellpadding="0" cellspacing="0" border="0">
                       <tr>
                         <td style="width:36px;vertical-align:top;">
-                          <div style="width:32px;height:32px;background:rgba(255,77,0,0.08);border:1px solid rgba(255,77,0,0.2);border-radius:8px;text-align:center;line-height:32px;font-size:15px;">📍</div>
+                          <div style="width:32px;height:32px;background:rgba(255,77,0,0.08);border:1px solid rgba(255,77,0,0.2);border-radius:8px;text-align:center;line-height:32px;font-size:15px;">🌟</div>
                         </td>
                         <td style="padding-left:12px;vertical-align:middle;">
-                          <div style="font-size:13px;font-weight:700;color:#f4efe8;margin-bottom:2px;">Hyderabad First</div>
-                          <div style="font-size:12px;color:rgba(244,239,232,0.45);line-height:1.6;">Launching in Hyderabad — you'll be among the very first</div>
+                          <div style="font-size:13px;font-weight:700;color:#f4efe8;margin-bottom:2px;">10-Min Delivery</div>
+                          <div style="font-size:12px;color:rgba(244,239,232,0.45);line-height:1.6;">From shoot to finished reel in just 10 minutes ⚡</div>
                         </td>
                       </tr>
                     </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- DIVIDER -->
+          <tr>
+            <td style="padding:0 40px;">
+              <div style="height:1px;background:rgba(255,255,255,0.06);"></div>
+            </td>
+          </tr>
+
+          <!-- COUPON SECTION -->
+          <tr>
+            <td align="center" style="padding:32px 40px;">
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.15em;color:rgba(244,239,232,0.35);margin-bottom:16px;">🎟️ Your Exclusive Waitlist Coupon</div>
+              <table cellpadding="0" cellspacing="0" border="0" style="background:linear-gradient(135deg,rgba(255,77,0,0.1),rgba(255,122,56,0.05));border:1px solid rgba(255,77,0,0.3);border-radius:16px;padding:24px 32px;display:inline-table;width:100%;max-width:400px;">
+                <tr>
+                  <td align="center">
+                    <div style="display:inline-block;background:#ff4d00;color:#fff;font-size:11px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;padding:5px 16px;border-radius:20px;margin-bottom:14px;">50% OFF — Every Plan</div>
+                    <div style="font-size:13px;color:rgba(244,239,232,0.55);line-height:1.7;margin-bottom:20px;">Use your coupon at launch to get <strong style="color:#ff4d00;">50% off whichever plan you choose</strong>. Here's what's on the table:</div>
+                    <!-- Category: Reels -->
+                    <div style="font-size:11px;font-weight:700;color:rgba(244,239,232,0.3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;text-align:left;">🎬 Event Reels</div>
+                    <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom:20px;">
+                      <tr>
+                        <td style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+                          <div style="font-size:12px;font-weight:700;color:#f4efe8;">Express Reel</div>
+                          <div style="font-size:11px;color:rgba(244,239,232,0.4);">1 hr shoot · 1 reel</div>
+                        </td>
+                        <td align="right" style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+                          <span style="font-size:11px;color:rgba(244,239,232,0.25);text-decoration:line-through;">₹1,999</span>
+                          <span style="font-size:15px;font-weight:800;color:#ff4d00;margin-left:6px;">₹999</span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding:8px 0;">
+                          <div style="font-size:12px;font-weight:700;color:#f4efe8;">Creator Pro ⭐</div>
+                          <div style="font-size:11px;color:rgba(244,239,232,0.4);">3 hrs shoot · 3 reels · Priority edit</div>
+                        </td>
+                        <td align="right" style="padding:8px 0;">
+                          <span style="font-size:11px;color:rgba(244,239,232,0.25);text-decoration:line-through;">₹4,999</span>
+                          <span style="font-size:15px;font-weight:800;color:#ff4d00;margin-left:6px;">₹2,499</span>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <!-- Category: Weddings -->
+                    <div style="font-size:11px;font-weight:700;color:rgba(244,239,232,0.3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;text-align:left;">💍 Wedding Packages</div>
+                    <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom:16px;">
+                      <tr>
+                        <td style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+                          <div style="font-size:12px;font-weight:700;color:#f4efe8;">Signature Wedding</div>
+                          <div style="font-size:11px;color:rgba(244,239,232,0.4);">1 Event · 3 Reels · Portraits</div>
+                        </td>
+                        <td align="right" style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+                          <span style="font-size:11px;color:rgba(244,239,232,0.25);text-decoration:line-through;">₹14,999</span>
+                          <span style="font-size:15px;font-weight:800;color:#ff4d00;margin-left:6px;">₹7,499</span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+                          <div style="font-size:12px;font-weight:700;color:#f4efe8;">Grand Wedding</div>
+                          <div style="font-size:11px;color:rgba(244,239,232,0.4);">2 Events · 6 Reels · Portraits</div>
+                        </td>
+                        <td align="right" style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+                          <span style="font-size:11px;color:rgba(244,239,232,0.25);text-decoration:line-through;">₹24,999</span>
+                          <span style="font-size:15px;font-weight:800;color:#ff4d00;margin-left:6px;">₹12,499</span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding:8px 0;">
+                          <div style="font-size:12px;font-weight:700;color:#f4efe8;">Royal Wedding 👑</div>
+                          <div style="font-size:11px;color:rgba(244,239,232,0.4);">3 Events · 10 Reels · Onsite Creator</div>
+                        </td>
+                        <td align="right" style="padding:8px 0;">
+                          <span style="font-size:11px;color:rgba(244,239,232,0.25);text-decoration:line-through;">₹39,999</span>
+                          <span style="font-size:15px;font-weight:800;color:#ff4d00;margin-left:6px;">₹19,999</span>
+                        </td>
+                      </tr>
+                    </table>
+                    <div style="font-size:11px;color:rgba(244,239,232,0.35);line-height:1.6;">Your coupon will be valid at launch.<br/>Prices go up once we open to the public.</div>
                   </td>
                 </tr>
               </table>
@@ -167,7 +250,7 @@ function buildWelcomeEmail(name, position) {
               <table cellpadding="0" cellspacing="0" border="0">
                 <tr>
                   <td style="padding-right:10px;">
-                    <a href="https://wa.me/?text=Hey!%20Check%20out%20ClickCutGo%20-%20Hyderabad's%20instant%20reel%20studio!%20Join%20the%20waitlist%20at%20https://clickcutgo.com"
+                    <a href="https://wa.me/?text=Hey!%20Check%20out%20ClickCutGo%20-%20India's%20instant%20reel%20studio!%20Join%20the%20waitlist%20today%20to%20get%2050%25%20off:%20https://clickcutgo.com"
                        style="display:inline-block;background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;text-decoration:none;font-size:12px;font-weight:700;padding:11px 20px;border-radius:8px;letter-spacing:0.03em;">
                       📱 Share on WhatsApp
                     </a>
@@ -187,7 +270,7 @@ function buildWelcomeEmail(name, position) {
           <tr>
             <td style="background:#0d0d0d;border-top:1px solid rgba(255,255,255,0.05);padding:24px 40px;text-align:center;">
               <div style="font-size:11px;color:rgba(244,239,232,0.22);line-height:1.8;">
-                © 2025 ClickCutGo · Hyderabad, India<br/>
+                © 2025 ClickCutGo · India<br/>
                 You're receiving this because you signed up at clickcutgo.com
               </div>
             </td>
@@ -203,157 +286,157 @@ function buildWelcomeEmail(name, position) {
 
 // ── SEND WELCOME EMAIL ──
 async function sendWelcomeEmail(name, email, position) {
-    console.log(`✉️ Starting email process for: ${email}`);
-    console.log(`Debug - GMAIL_USER exists: ${!!process.env.GMAIL_USER}`);
-    console.log(`Debug - GMAIL_PASS exists: ${!!process.env.GMAIL_PASS}`);
+  console.log(`✉️ Starting email process for: ${email}`);
+  console.log(`Debug - GMAIL_USER exists: ${!!process.env.GMAIL_USER}`);
+  console.log(`Debug - GMAIL_PASS exists: ${!!process.env.GMAIL_PASS}`);
 
-    if (!process.env.GMAIL_USER || !process.env.GMAIL_PASS) {
-        console.log("❌ Email credentials MISSING in environment");
-        return;
-    }
+  if (!process.env.GMAIL_USER || !process.env.GMAIL_PASS) {
+    console.log("❌ Email credentials MISSING in environment");
+    return;
+  }
 
-    const freshTransporter = nodemailer.createTransport({
-        host: "smtp.gmail.com",
-        port: 465,
-        secure: true,
-        connectionTimeout: 10000, // 10s limit
-        auth: {
-            user: process.env.GMAIL_USER,
-            pass: process.env.GMAIL_PASS,
-        },
+  const freshTransporter = nodemailer.createTransport({
+    host: "smtp.gmail.com",
+    port: 465,
+    secure: true,
+    connectionTimeout: 10000, // 10s limit
+    auth: {
+      user: process.env.GMAIL_USER,
+      pass: process.env.GMAIL_PASS,
+    },
+  });
+
+  try {
+    console.log(`✉️ Sending mail via SMTP...`);
+    await freshTransporter.sendMail({
+      from: `"ClickCutGo" <${process.env.GMAIL_USER}>`,
+      to: email,
+      subject: `🎉 You're #${position} on the ClickCutGo Waitlist, ${name}!`,
+      html: buildWelcomeEmail(name, position),
     });
-
-    try {
-        console.log(`✉️ Sending mail via SMTP...`);
-        await freshTransporter.sendMail({
-            from: `"ClickCutGo" <${process.env.GMAIL_USER}>`,
-            to: email,
-            subject: `🎉 You're #${position} on the ClickCutGo Waitlist, ${name}!`,
-            html: buildWelcomeEmail(name, position),
-        });
-        console.log(`✅ Welcome email sent to: ${email}`);
-    } catch (err) {
-        console.error(`❌ Email failed for ${email}:`, err.message);
-    }
+    console.log(`✅ Welcome email sent to: ${email}`);
+  } catch (err) {
+    console.error(`❌ Email failed for ${email}:`, err.message);
+  }
 }
 
 // ── ROUTES ──
 
 // Serve main website
 app.get("/", (req, res) => {
-    res.sendFile(path.join(__dirname, "index.html"));
+  res.sendFile(path.join(__dirname, "index.html"));
 });
 
 // Serve admin panel — NOT linked from main site
 app.get("/admin", (req, res) => {
-    res.sendFile(path.join(__dirname, "admin.html"));
+  res.sendFile(path.join(__dirname, "admin.html"));
 });
 
 // POST /signup — Save new signup + send welcome email
 app.post("/signup", async (req, res) => {
-    const { name, email, phone, city, source } = req.body;
+  const { name, email, phone, city, source } = req.body;
 
-    if (!name || !email) {
-        return res.status(400).json({ error: "Name and email are required." });
-    }
-    if (!email.includes("@")) {
-        return res.status(400).json({ error: "Invalid email address." });
-    }
+  if (!name || !email) {
+    return res.status(400).json({ error: "Name and email are required." });
+  }
+  if (!email.includes("@")) {
+    return res.status(400).json({ error: "Invalid email address." });
+  }
 
-    const signups = readDB();
-    const exists = signups.find(s => s.email === email.trim().toLowerCase());
+  const signups = readDB();
+  const exists = signups.find(s => s.email === email.trim().toLowerCase());
 
-    if (exists) {
-        return res.status(409).json({ error: "This email is already registered." });
-    }
+  if (exists) {
+    return res.status(409).json({ error: "This email is already registered." });
+  }
 
-    const newEntry = {
-        id: signups.length + 1,
-        name: name.trim(),
-        email: email.trim().toLowerCase(),
-        phone: phone?.trim() || "",
-        city: city?.trim() || "Hyderabad",
-        source: source || "waitlist_page",
-        created_at: new Date().toISOString()
-    };
+  const newEntry = {
+    id: signups.length + 1,
+    name: name.trim(),
+    email: email.trim().toLowerCase(),
+    phone: phone?.trim() || "",
+    city: city?.trim() || "India",
+    source: source || "waitlist_page",
+    created_at: new Date().toISOString()
+  };
 
-    signups.push(newEntry);
-    writeDB(signups);
+  signups.push(newEntry);
+  writeDB(signups);
 
-    console.log("New signup: " + newEntry.name + " <" + newEntry.email + ">");
+  console.log("New signup: " + newEntry.name + " <" + newEntry.email + ">");
 
-    // Send welcome email (non-blocking)
-    sendWelcomeEmail(newEntry.name, newEntry.email, signups.length).catch(err => {
-        console.error("❌ ERROR: Email failed to send:", err);
-    });
+  // Send welcome email (non-blocking)
+  sendWelcomeEmail(newEntry.name, newEntry.email, signups.length).catch(err => {
+    console.error("❌ ERROR: Email failed to send:", err);
+  });
 
-    return res.status(201).json({ success: true, message: "You're on the waitlist!" });
+  return res.status(201).json({ success: true, message: "You're on the waitlist!" });
 });
 
 // GET /stats — Public count for frontend
 app.get("/stats", (req, res) => {
-    const signups = readDB();
-    return res.json({ total_signups: signups.length });
+  const signups = readDB();
+  return res.json({ total_signups: signups.length });
 });
 
 // GET /signups?secret=... — View all signups
 app.get("/signups", (req, res) => {
-    if (req.query.secret !== SECRET) {
-        return res.status(401).json({ error: "Unauthorized." });
-    }
-    const signups = readDB();
-    return res.json({ total: signups.length, signups });
+  if (req.query.secret !== SECRET) {
+    return res.status(401).json({ error: "Unauthorized." });
+  }
+  const signups = readDB();
+  return res.json({ total: signups.length, signups });
 });
 
 // DELETE /signup/:id?secret=... — Remove a signup
 app.delete("/signup/:id", (req, res) => {
-    if (req.query.secret !== SECRET) {
-        return res.status(401).json({ error: "Unauthorized." });
-    }
-    let signups = readDB();
-    const before = signups.length;
-    signups = signups.filter(s => s.id !== parseInt(req.params.id));
-    if (signups.length === before) {
-        return res.status(404).json({ error: "Signup not found." });
-    }
-    writeDB(signups);
-    return res.json({ success: true });
+  if (req.query.secret !== SECRET) {
+    return res.status(401).json({ error: "Unauthorized." });
+  }
+  let signups = readDB();
+  const before = signups.length;
+  signups = signups.filter(s => s.id !== parseInt(req.params.id));
+  if (signups.length === before) {
+    return res.status(404).json({ error: "Signup not found." });
+  }
+  writeDB(signups);
+  return res.json({ success: true });
 });
 
 // GET /export-csv?secret=... — Download all signups as CSV
 app.get("/export-csv", (req, res) => {
-    if (req.query.secret !== SECRET) {
-        return res.status(401).json({ error: "Unauthorized." });
-    }
-    const signups = readDB();
+  if (req.query.secret !== SECRET) {
+    return res.status(401).json({ error: "Unauthorized." });
+  }
+  const signups = readDB();
 
-    const headers = ["id", "name", "email", "phone", "city", "source", "created_at"];
-    const csvRows = [headers.join(",")];
+  const headers = ["id", "name", "email", "phone", "city", "source", "created_at"];
+  const csvRows = [headers.join(",")];
 
-    signups.forEach(s => {
-        const row = headers.map(h => {
-            const val = String(s[h] ?? "").replace(/"/g, '""');
-            return `"${val}"`;
-        });
-        csvRows.push(row.join(","));
+  signups.forEach(s => {
+    const row = headers.map(h => {
+      const val = String(s[h] ?? "").replace(/"/g, '""');
+      return `"${val}"`;
     });
+    csvRows.push(row.join(","));
+  });
 
-    const csv = csvRows.join("\r\n");
-    res.setHeader("Content-Type", "text/csv");
-    res.setHeader("Content-Disposition", "attachment; filename=\"signups.csv\"");
-    return res.send(csv);
+  const csv = csvRows.join("\r\n");
+  res.setHeader("Content-Type", "text/csv");
+  res.setHeader("Content-Disposition", "attachment; filename=\"signups.csv\"");
+  return res.send(csv);
 });
 
 // ── START ──
 app.listen(PORT, () => {
-    console.log("Server running at http://localhost:" + PORT);
-    console.log("View signups:    http://localhost:" + PORT + "/signups?secret=" + SECRET);
-    console.log("Export CSV:      http://localhost:" + PORT + "/export-csv?secret=" + SECRET);
-    console.log("Admin panel:     http://localhost:" + PORT + "/admin");
+  console.log("Server running at http://localhost:" + PORT);
+  console.log("View signups:    http://localhost:" + PORT + "/signups?secret=" + SECRET);
+  console.log("Export CSV:      http://localhost:" + PORT + "/export-csv?secret=" + SECRET);
+  console.log("Admin panel:     http://localhost:" + PORT + "/admin");
 
-    if (!process.env.GMAIL_USER || process.env.GMAIL_USER === "your_gmail@gmail.com") {
-        console.log("\n⚠️  EMAIL NOT CONFIGURED — Edit .env with your Gmail credentials");
-    } else {
-        console.log("✉️  Email: Configured for " + process.env.GMAIL_USER);
-    }
+  if (!process.env.GMAIL_USER || process.env.GMAIL_USER === "your_gmail@gmail.com") {
+    console.log("\n⚠️  EMAIL NOT CONFIGURED — Edit .env with your Gmail credentials");
+  } else {
+    console.log("✉️  Email: Configured for " + process.env.GMAIL_USER);
+  }
 });

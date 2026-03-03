@@ -4,9 +4,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ClickCutGo — Instant Event Reels, Hyderabad</title>
+  <title>ClickCutGo — Instant Event Reels, Live at Your Event</title>
   <meta name="description"
-    content="Hyderabad's first instant reel creation service. Shoot. Edit. Deliver. Before your event ends.">
+    content="India's first instant reel creation service. Shoot. Edit. Deliver. Before your event ends.">
   <link
     href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Instrument+Serif:ital@0;1&display=swap"
     rel="stylesheet">
@@ -21,26 +21,27 @@
 
     :root {
       --bg: #080808;
-      --white: #f4efe8;
-      --orange: #ff4d00;
-      --orange2: #ff7a38;
-      --card: #101010;
+      --card: #111;
+      --orange: #e63900;
+      --green: #22c55e;
+      --text: #f4efe8;
       --muted: rgba(244, 239, 232, .45);
       --muted2: rgba(244, 239, 232, .22);
-      --green: #22c55e;
     }
 
     html {
-      scroll-behavior: smooth
+      scroll-behavior: smooth;
+      scroll-padding-top: 80px;
     }
 
     body {
       background: var(--bg);
-      color: var(--white);
+      color: var(--text);
       font-family: 'Syne', sans-serif;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
-      cursor: none
+      cursor: none;
+      padding-bottom: env(safe-area-inset-bottom);
     }
 
     /* CURSOR — desktop only */
@@ -268,7 +269,7 @@
     .chip-o {
       background: rgba(255, 77, 0, .06);
       border: 1px solid rgba(255, 77, 0, .18);
-      color: var(--orange2)
+      color: var(--orange)
     }
 
     .chip-dot {
@@ -307,8 +308,8 @@
       font-weight: 800;
       color: var(--orange);
       display: block;
-      font-size: clamp(3rem, 12vw, 12rem);
-      line-height: .85;
+      font-size: clamp(2.6rem, 11vw, 11.5rem);
+      line-height: .82;
       letter-spacing: -.035em;
       margin-top: .15rem
     }
@@ -385,7 +386,7 @@
     }
 
     .hero-sub strong {
-      color: var(--white);
+      color: var(--text);
       font-weight: 700
     }
 
@@ -429,7 +430,7 @@
       border: 1.5px solid rgba(255, 77, 0, .1);
       border-radius: 10px;
       padding: .85rem 1rem;
-      color: var(--white);
+      color: var(--text);
       font-family: 'Syne', sans-serif;
       font-size: clamp(.85rem, 2vw, .9rem);
       outline: none;
@@ -450,7 +451,7 @@
 
     .join-btn {
       width: 100%;
-      background: linear-gradient(135deg, var(--orange), var(--orange2));
+      background: linear-gradient(135deg, var(--orange), var(--orange));
       color: #fff;
       border: none;
       padding: 1rem;
@@ -594,8 +595,14 @@
       border-radius: 8px;
       text-decoration: none;
       font-family: 'Syne', sans-serif;
-      transition: transform .15s;
-      -webkit-tap-highlight-color: transparent
+      transition: transform .15s, background .3s;
+      -webkit-tap-highlight-color: transparent;
+      border: 1px solid rgba(255, 255, 255, .05)
+    }
+
+    .share-btn:active {
+      transform: scale(.95);
+      background: rgba(255, 255, 255, .05)
     }
 
     .btn-wa {
@@ -1009,6 +1016,239 @@
       border-radius: 100px
     }
 
+    /* PRICING */
+    .pricing {
+      padding: clamp(4rem, 8vw, 7rem) 5vw;
+      background: #080808;
+      position: relative;
+      z-index: 2;
+      border-top: 1px solid rgba(255, 77, 0, .07);
+      text-align: center
+    }
+
+    .pricing-head {
+      max-width: 660px;
+      margin: 0 auto clamp(2.5rem, 5vw, 3.5rem)
+    }
+
+    .pricing-category {
+      margin: 3rem 0 1.5rem;
+      text-align: left;
+      max-width: 860px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .pricing-category h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .pricing-category h3::after {
+      content: '';
+      height: 1px;
+      flex-grow: 1;
+      background: linear-gradient(90deg, rgba(255, 122, 56, 0.3), transparent);
+    }
+
+    .coupon-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      background: linear-gradient(135deg, rgba(255, 77, 0, .12), rgba(255, 122, 56, .06));
+      border: 1px solid rgba(255, 77, 0, .35);
+      border-radius: 100px;
+      padding: .55rem 1.4rem;
+      font-size: .65rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 1.6rem
+    }
+
+    .coupon-banner .cp-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--orange);
+      box-shadow: 0 0 8px var(--orange);
+      animation: blink 1.4s infinite
+    }
+
+    .delivery-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      background: rgba(255, 77, 0, .1);
+      border: 1px solid rgba(255, 77, 0, .2);
+      color: var(--orange);
+      padding: .35rem .85rem;
+      border-radius: 100px;
+      font-size: .55rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      animation: pulse-glow 2s infinite;
+    }
+
+    @keyframes pulse-glow {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(255, 77, 0, 0.2);
+      }
+
+      50% {
+        box-shadow: 0 0 12px 2px rgba(255, 77, 0, 0.4);
+      }
+    }
+
+    .plan-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      max-width: 900px;
+      margin: 0 auto
+    }
+
+    .plan-card {
+      background: #101010;
+      border: 1px solid rgba(255, 77, 0, .1);
+      border-radius: 18px;
+      padding: clamp(1.6rem, 3vw, 2rem) clamp(1.2rem, 2.5vw, 1.6rem);
+      text-align: left;
+      position: relative;
+      transition: border-color .3s, background .3s
+    }
+
+    .plan-card:hover {
+      border-color: rgba(255, 77, 0, .28);
+      background: #141414
+    }
+
+    .plan-card.featured {
+      border-color: rgba(255, 77, 0, .35);
+      background: linear-gradient(160deg, #141414, #111)
+    }
+
+    .plan-card.featured::before {
+      content: '★ Most Popular';
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, var(--orange), var(--orange));
+      color: #fff;
+      font-size: .53rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      padding: .28rem .9rem;
+      border-radius: 100px;
+      white-space: nowrap
+    }
+
+    .plan-name {
+      font-size: .58rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .14em;
+      color: rgba(244, 239, 232, .35);
+      margin-bottom: .6rem
+    }
+
+    .plan-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: .5rem;
+      margin-bottom: .35rem
+    }
+
+    .plan-original {
+      font-size: .82rem;
+      color: rgba(244, 239, 232, .2);
+      text-decoration: line-through
+    }
+
+    .plan-price {
+      font-size: clamp(1.8rem, 4vw, 2.4rem);
+      font-weight: 800;
+      color: var(--orange);
+      letter-spacing: -.02em;
+      line-height: 1
+    }
+
+    .plan-off {
+      background: rgba(255, 77, 0, .1);
+      border: 1px solid rgba(255, 77, 0, .22);
+      color: var(--orange);
+      font-size: .53rem;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: .22rem .65rem;
+      border-radius: 100px
+    }
+
+    .plan-desc {
+      font-size: clamp(.72rem, 1.2vw, .78rem);
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 1.1rem
+    }
+
+    .plan-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: .55rem
+    }
+
+    .plan-features li {
+      font-size: clamp(.72rem, 1.2vw, .76rem);
+      color: rgba(244, 239, 232, .6);
+      display: flex;
+      align-items: center;
+      gap: .5rem
+    }
+
+    .plan-features li::before {
+      content: '✓';
+      color: var(--orange);
+      font-weight: 800;
+      font-size: .82rem;
+      flex-shrink: 0
+    }
+
+    .pricing-note {
+      margin-top: 2.5rem;
+      font-size: .66rem;
+      color: var(--muted2);
+      line-height: 1.8;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .pricing-note strong {
+      color: var(--orange)
+    }
+
+    @media(max-width:560px) {
+      .plan-grid {
+        grid-template-columns: 1fr
+      }
+    }
+
     /* FOLLOW */
     .follow {
       padding: clamp(4rem, 8vw, 6rem) 5vw;
@@ -1033,7 +1273,7 @@
       border: 1px solid rgba(244, 239, 232, .07);
       padding: .8rem 1.4rem;
       border-radius: 100px;
-      color: var(--white);
+      color: var(--text);
       text-decoration: none;
       font-size: clamp(.76rem, 1.4vw, .82rem);
       font-weight: 700;
@@ -1127,7 +1367,7 @@
       display: inline-flex;
       align-items: center;
       gap: .5rem;
-      background: linear-gradient(135deg, var(--orange), var(--orange2));
+      background: linear-gradient(135deg, var(--orange), var(--orange));
       color: #fff;
       border: none;
       padding: 1rem 2.6rem;
@@ -1203,9 +1443,11 @@
     }
 
     .foot-top p {
-      font-size: clamp(.56rem, .9vw, .65rem);
+      font-size: clamp(.56rem, 1vw, .7rem);
       color: rgba(244, 239, 232, .25);
-      letter-spacing: .07em
+      letter-spacing: .07em;
+      max-width: 300px;
+      line-height: 1.6
     }
 
     .foot-links {
@@ -1414,10 +1656,10 @@
   <nav>
     <div class="nav-logo">
       <div class="logo">Click<span>Cut</span>Go</div>
-      <div class="logo-sub">Hyderabad's Go-To for Instant Event Reels</div>
+      <div class="logo-sub">India's Go-To for Instant Event Reels</div>
     </div>
     <div class="nav-badge">
-      <div class="pip"></div>Launching in Hyderabad
+      <div class="pip"></div>Launching Soon
     </div>
   </nav>
 
@@ -1431,12 +1673,12 @@
       <div class="chip chip-o"><span class="chip-dot"></span>Corporate Events</div>
     </div>
 
-    <p class="eyebrow">Real-Time Event Content · Hyderabad</p>
+    <p class="eyebrow">Instant Reel Creation · We're Launching</p>
 
     <h1>
       Your event reel.
       Delivered
-      <strong><span class="glitch" data-text="before you leave.">before you leave.</span></strong>
+      <strong><span class="glitch" data-text="in 10 minutes.">in 10 minutes.</span></strong>
     </h1>
 
     <p class="hero-sub">
@@ -1462,7 +1704,7 @@
         </div>
         <div class="inp-field">
           <label for="cityIn">Your City</label>
-          <input class="inp" id="cityIn" type="text" placeholder="Hyderabad" autocomplete="address-level2">
+          <input class="inp" id="cityIn" type="text" placeholder="Your City" autocomplete="address-level2">
         </div>
         <button class="join-btn" id="joinBtn" onclick="handleJoin()">Get Early Access →</button>
       </div>
@@ -1479,7 +1721,7 @@
       <span class="share-label">Share with your crew</span>
       <div class="share-row">
         <a class="share-btn btn-wa"
-          href="https://wa.me/?text=Check%20out%20ClickCutGo%20-%20Hyderabad's%20first%20instant%20event%20reel%20service!"
+          href="https://wa.me/?text=Check%20out%20ClickCutGo%20-%20India's%20instant%20reel%20studio!%20Join%20the%20waitlist%20to%20get%2050%25%20off:%20https://clickcutgo.com"
           target="_blank">WhatsApp</a>
         <a class="share-btn btn-ig" href="https://instagram.com/clickcutgo" target="_blank">Instagram</a>
       </div>
@@ -1614,9 +1856,10 @@
     <div class="feat-grid">
       <div class="feat-card reveal">
         <span class="f-icon">⚡</span>
-        <h3>Same-Day Delivery</h3>
-        <p>Your reel is in your hands the same day — while the energy is still high and your audience still cares.</p>
-        <span class="f-tag">No Waiting</span>
+        <h3>10-Min Delivery</h3>
+        <p>Your reel is in your hands in just 10 minutes — while the energy is still high and your audience still cares.
+        </p>
+        <span class="f-tag">Instant Delivery</span>
       </div>
       <div class="feat-card reveal">
         <span class="f-icon">📱</span>
@@ -1637,6 +1880,123 @@
         <span class="f-tag">Reels Format</span>
       </div>
     </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="pricing">
+    <div class="pricing-head">
+      <div class="coupon-banner reveal"><span class="cp-dot"></span>🎟️ Waitlist Exclusive — 50% Off Every Plan</div>
+      <div class="delivery-badge reveal">⚡ 10-Min Instant Delivery</div>
+      <span class="sec-eye reveal">Pricing</span>
+      <h2 class="sec-title reveal">Simple plans,<br><em style="color:var(--orange)">massive savings.</em></h2>
+      <p class="sec-sub reveal">Sign up and we'll send your exclusive 50% discount coupon instantly. Use it for
+        whichever plan you choose at launch.</p>
+    </div>
+
+    <!-- Category: Event Reels -->
+    <div class="pricing-category reveal">
+      <h3>Event Reels</h3>
+    </div>
+    <div class="plan-grid">
+      <!-- Express Reel -->
+      <div class="plan-card reveal">
+        <div class="plan-name">Express Reel</div>
+        <div class="plan-price-row">
+          <span class="plan-original">₹1,999</span>
+          <span class="plan-price">₹999</span>
+          <span class="plan-off">50% off</span>
+        </div>
+        <p class="plan-desc">Fast, professional coverage for small events and quick moments.</p>
+        <ul class="plan-features">
+          <li>1 Hour Shoot</li>
+          <li>1 Edited Reel</li>
+          <li><strong>10-Min Delivery</strong></li>
+          <li>Shot on Latest iPhone</li>
+          <li>ClickCutGo Branding</li>
+        </ul>
+      </div>
+      <!-- Creator Pro -->
+      <div class="plan-card featured reveal">
+        <div class="plan-name">Creator Pro</div>
+        <div class="plan-price-row">
+          <span class="plan-original">₹4,999</span>
+          <span class="plan-price">₹2,499</span>
+          <span class="plan-off">50% off</span>
+        </div>
+        <p class="plan-desc">Our flagship plan for brands and large event coverage.</p>
+        <ul class="plan-features">
+          <li>Up to 3 Hours Shoot</li>
+          <li>3 Edited Reels</li>
+          <li><strong>10-Min Delivery</strong></li>
+          <li>Priority Editing</li>
+          <li>ClickCutGo Branding</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Category: Wedding Packages -->
+    <div class="pricing-category reveal">
+      <h3>Wedding Packages</h3>
+    </div>
+    <div class="plan-grid" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
+      <!-- Signature Wedding -->
+      <div class="plan-card reveal">
+        <div class="plan-name">Signature Wedding</div>
+        <div class="plan-price-row">
+          <span class="plan-original">₹14,999</span>
+          <span class="plan-price">₹7,499</span>
+          <span class="plan-off">50% off</span>
+        </div>
+        <p class="plan-desc">Elegant coverage for the essential wedding highlights.</p>
+        <ul class="plan-features">
+          <li>1 Event Coverage</li>
+          <li>3 Reels</li>
+          <li><strong>10-Min Delivery</strong></li>
+          <li>Portraits</li>
+          <li>Raw Data</li>
+          <li>Pen Drive</li>
+        </ul>
+      </div>
+      <!-- Grand Wedding -->
+      <div class="plan-card reveal">
+        <div class="plan-name">Grand Wedding</div>
+        <div class="plan-price-row">
+          <span class="plan-original">₹24,999</span>
+          <span class="plan-price">₹12,499</span>
+          <span class="plan-off">50% off</span>
+        </div>
+        <p class="plan-desc">Comprehensive coverage for grand celebrations.</p>
+        <ul class="plan-features">
+          <li>2 Events Coverage</li>
+          <li>6 Reels</li>
+          <li><strong>10-Min Delivery</strong></li>
+          <li>Portraits</li>
+          <li>Raw Data</li>
+          <li>Pen Drive</li>
+        </ul>
+      </div>
+      <!-- Royal Wedding -->
+      <div class="plan-card featured reveal">
+        <div class="plan-name">Royal Wedding</div>
+        <div class="plan-price-row">
+          <span class="plan-original">₹39,999</span>
+          <span class="plan-price">₹19,999</span>
+          <span class="plan-off">50% off</span>
+        </div>
+        <p class="plan-desc">The ultimate luxury coverage for the royal experience.</p>
+        <ul class="plan-features">
+          <li>3 Events Coverage</li>
+          <li>10 Reels</li>
+          <li><strong>10-Min Delivery</strong></li>
+          <li>Portraits</li>
+          <li>Onsite Creator</li>
+          <li>Raw Data</li>
+          <li>Pen Drive</li>
+        </ul>
+      </div>
+    </div>
+    <p class="pricing-note reveal">🎟️ <strong>Your coupon code will be emailed to you right after
+        signup.</strong><br>Prices above reflect your exclusive waitlist rate — 50% off the public launch price.</p>
   </section>
 
   <!-- FOLLOW -->
@@ -1667,7 +2027,8 @@
         </svg>
         LinkedIn
       </a>
-      <a href="https://wa.me/917675957990" class="soc-btn wa-btn reveal" target="_blank">
+      <a href="https://wa.me/917675957990?text=Hey!%20I%20just%20signed%20up%20on%20the%20ClickCutGo%20waitlist.%20Tell%20me%20more%20about%20the%2010-minute%20delivery!%20⚡"
+        class="soc-btn wa-btn reveal" target="_blank">
         <svg viewBox="0 0 24 24">
           <path
             d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.246 2.248 3.484 5.232 3.484 8.412-.003 6.557-5.338 11.892-11.893 11.892-1.996-.001-3.951-.5-5.688-1.448l-6.309 1.656zm6.29-4.115c1.53.907 3.041 1.383 4.586 1.385 5.402.001 9.797-4.394 9.798-9.795 0-2.617-1.02-5.077-2.871-6.928s-4.311-2.87-6.928-2.87c-5.401 0-9.797 4.395-9.799 9.797 0 1.647.459 3.176 1.35 4.589l-.955 3.488 3.584-.941zm10.744-7.44c-.261-.131-1.545-.762-1.784-.849-.239-.087-.413-.131-.588.131-.174.262-.675.849-.827 1.023-.152.174-.305.196-.566.065-.261-.131-1.103-.406-2.102-1.298-.777-.693-1.301-1.55-1.454-1.812-.153-.262-.017-.404.115-.534.118-.118.261-.305.392-.458.131-.153.174-.262.261-.437.088-.174.044-.327-.022-.458-.066-.131-.588-1.419-.805-1.943-.211-.51-.444-.44-.647-.45-.164-.008-.351-.01-.537-.01-.186 0-.489.07-.745.349-.256.279-.978.956-.978 2.331 0 1.375.999 2.706 1.139 2.892.14.186 1.966 3.003 4.76 4.21.665.287 1.185.458 1.589.587.668.213 1.277.183 1.758.111.536-.08 1.545-.631 1.763-1.242.217-.611.217-1.134.152-1.242-.065-.109-.239-.174-.5-.305z" />
@@ -1684,8 +2045,8 @@
     <div class="cta-inner">
       <span class="sec-eye reveal">Don't Miss the Launch</span>
       <h2 class="reveal">Your event<br><strong>deserves more.</strong></h2>
-      <p class="reveal">Be among the first in Hyderabad to experience instant event reels. Early members get exclusive
-        launch pricing — spots are limited.</p>
+      <p class="reveal">Be among the first to experience instant event reels. Early members get <strong
+          style="color:var(--orange)">50% off on every plan</strong> — spots are limited.</p>
       <button class="cta-btn reveal" onclick="scrollToForm()">Claim Your Spot →</button>
       <p class="cta-sub reveal"><strong>Private Beta · Now Open</strong></p>
     </div>
@@ -1694,21 +2055,24 @@
   <!-- FOOTER -->
   <footer>
     <div class="foot-top">
-      <div class="logo">Click<span>Cut</span>Go</div>
-      <p>Hyderabad's Go-To for Instant Event Reels</p>
+      <div class="logo">
+        <img src="logo.png" alt="Clickcutgo Logo" style="height: 32px; width: auto; display: block;">
+      </div>
+      <p>India's Go-To for Instant Event Reels</p>
     </div>
     <div class="foot-links">
       <a href="https://instagram.com/clickcutgo" target="_blank">Instagram</a>
       <a href="https://x.com/clickcutgo" target="_blank">Twitter</a>
       <a href="https://linkedin.com/company/clickcutgo" target="_blank">LinkedIn</a>
-      <a href="https://wa.me/917675957990" target="_blank" class="wa-link">WhatsApp</a>
+      <a href="https://wa.me/917675957990?text=Hello%20ClickCutGo%20team!%20I'd%20like%20to%20know%20more%20about%20your%20instant%20reel%20services.%20🎬"
+        target="_blank" class="wa-link">WhatsApp</a>
       <a href="tel:+917675957990">+91 76759 57990</a>
       <a href="mailto:hello@clickcutgo.com">hello@clickcutgo.com</a>
     </div>
     <div class="foot-divider"></div>
     <div class="foot-bottom">
       <p class="foot-copy">© 2025 ClickCutGo. All rights reserved.</p>
-      <p class="foot-hyd">Made with ❤️ in Hyderabad</p>
+      <p class="foot-hyd">Made with ❤️ in India</p>
     </div>
   </footer>
 
@@ -1754,9 +2118,12 @@
       if (!email || !email.includes('@')) { shake('emailIn'); return }
       btn.textContent = 'Joining…'; btn.disabled = true;
       try {
-        const res = await fetch('https://clickcutgowaitlist.up.railway.app/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email, phone: phone || null, city: city || 'Hyderabad', source: 'waitlist_page' }) });
+        const res = await fetch('/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email, phone: phone || null, city: city || 'Not Specified', source: 'waitlist_page' }) });
         if (res.status === 409) { btn.textContent = 'Already on the waitlist!'; shake('emailIn'); setTimeout(() => { btn.textContent = 'Get Early Access →'; btn.disabled = false }, 3000); return }
-      } catch { }
+        if (!res.ok) throw new Error('Signup failed');
+      } catch (err) {
+        console.error('Signup error:', err);
+      }
       showSuccess();
     }
     function showSuccess() {
