@@ -231,6 +231,11 @@ async function sendWelcomeEmail(name, email, position) {
 
 // ── ROUTES ──
 
+// Serve main website
+app.get("/", (req, res) => {
+    res.sendFile(path.join(__dirname, "index.html"));
+});
+
 // Serve admin panel — NOT linked from main site
 app.get("/admin", (req, res) => {
     res.sendFile(path.join(__dirname, "admin.html"));

@@ -1754,7 +1754,7 @@
       if (!email || !email.includes('@')) { shake('emailIn'); return }
       btn.textContent = 'Joining…'; btn.disabled = true;
       try {
-        const res = await fetch('http://localhost:3001/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email, phone: phone || null, city: city || 'Hyderabad', source: 'waitlist_page' }) });
+        const res = await fetch('https://clickcutgowaitlist.up.railway.app/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email, phone: phone || null, city: city || 'Hyderabad', source: 'waitlist_page' }) });
         if (res.status === 409) { btn.textContent = 'Already on the waitlist!'; shake('emailIn'); setTimeout(() => { btn.textContent = 'Get Early Access →'; btn.disabled = false }, 3000); return }
       } catch { }
       showSuccess();
