@@ -28,11 +28,11 @@ console.log("Database ready — signups.json");
 // ── EMAIL TRANSPORTER ──
 const transporter = nodemailer.createTransport({
     host: "smtp.gmail.com",
-    port: 465,
-    secure: true,
-    pool: true, // Use connection pooling
-    logger: true, // Log to console
-    debug: true, // Include SMTP traffic in logs
+    port: 587,
+    secure: false, // Use STARTTLS
+    pool: true,
+    logger: true,
+    debug: true,
     auth: {
         user: process.env.GMAIL_USER,
         pass: process.env.GMAIL_PASS,
