@@ -30,11 +30,6 @@ const transporter = nodemailer.createTransport({
     host: "smtp.gmail.com",
     port: 465,
     secure: true,
-    pool: true,
-    connectionTimeout: 30000, // 30 seconds
-    greetingTimeout: 30000,
-    logger: true,
-    debug: true,
     auth: {
         user: process.env.GMAIL_USER,
         pass: process.env.GMAIL_PASS,
