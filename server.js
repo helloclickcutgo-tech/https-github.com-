@@ -212,6 +212,8 @@ function buildWelcomeEmail(name, position) {
 
 // ── SEND WELCOME EMAIL ──
 async function sendWelcomeEmail(name, email, position) {
+    console.log(`✉️ Attempting to send email to: ${email} (Position: #${position})`);
+
     if (!process.env.GMAIL_USER || !process.env.GMAIL_PASS ||
         process.env.GMAIL_USER === "your_gmail@gmail.com") {
         console.log("⚠️  Email credentials not set — skipping email for: " + email);
