@@ -25,16 +25,7 @@ function writeDB(data) {
 
 console.log("Database ready — signups.json");
 
-// ── EMAIL TRANSPORTER ──
-const transporter = nodemailer.createTransport({
-    host: "smtp.gmail.com",
-    port: 465,
-    secure: true,
-    auth: {
-        user: process.env.GMAIL_USER,
-        pass: process.env.GMAIL_PASS,
-    },
-});
+
 
 // ── EMAIL TEMPLATE ──
 function buildWelcomeEmail(name, position) {
@@ -212,24 +203,29 @@ function buildWelcomeEmail(name, position) {
 
 // ── SEND WELCOME EMAIL ──
 async function sendWelcomeEmail(name, email, position) {
-    console.log(`✉️ Attempting to send email to: ${email} (Position: #${position})`);
+    if (!process.env.GMAIL_USER || !process.env.GMAIL_PASS) return;
 
-    if (!process.env.GMAIL_USER || !process.env.GMAIL_PASS ||
-        process.env.GMAIL_USER === "your_gmail@gmail.com") {
-        console.log("⚠️  Email credentials not set — skipping email for: " + email);
-        return;
-    }
+    // Create a fresh transporter for each email — more robust for cloud environments
+    const freshTransporter = nodemailer.createTransport({
+        host: "smtp.gmail.com",
+        port: 465,
+        secure: true,
+        auth: {
+            user: process.env.GMAIL_USER,
+            pass: process.env.GMAIL_PASS,
+        },
+    });
 
     try {
-        await transporter.sendMail({
+        await freshTransporter.sendMail({
             from: `"ClickCutGo" <${process.env.GMAIL_USER}>`,
             to: email,
             subject: `🎉 You're #${position} on the ClickCutGo Waitlist, ${name}!`,
             html: buildWelcomeEmail(name, position),
         });
-        console.log("✉️  Welcome email sent to: " + email);
+        console.log(`✉️  Welcome email sent to: ${email}`);
     } catch (err) {
-        console.error("❌ Email failed for " + email + ":", err.message);
+        console.error(`❌ Email failed for ${email}:`, err.message);
     }
 }
 
@@ -283,7 +279,7 @@ app.post("/signup", async (req, res) => {
         console.error("❌ ERROR: Email failed to send:", err);
     });
 
-    return res.status(201).json({ success: true, message: "You're on the waitlist! (Log V2)" });
+    return res.status(201).json({ success: true, message: "You're on the waitlist!" });
 });
 
 // GET /stats — Public count for frontend
