@@ -276,8 +276,10 @@ app.post("/signup", async (req, res) => {
 
     console.log("New signup: " + newEntry.name + " <" + newEntry.email + ">");
 
-    // Send welcome email (non-blocking — don't make user wait)
-    sendWelcomeEmail(newEntry.name, newEntry.email, signups.length);
+    // Send welcome email (non-blocking)
+    sendWelcomeEmail(newEntry.name, newEntry.email, signups.length).catch(err => {
+        console.error("❌ ERROR: Email failed to send:", err);
+    });
 
     return res.status(201).json({ success: true, message: "You're on the waitlist!" });
 });
