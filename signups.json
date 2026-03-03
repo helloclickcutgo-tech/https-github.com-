@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "name": "Test User",
+    "email": "testuser@example.com",
+    "phone": "9876543210",
+    "city": "Hyderabad",
+    "source": "waitlist_page",
+    "created_at": "2026-03-03T09:44:30.646Z"
+  },
+  {
+    "id": 2,
+    "name": "saikiran",
+    "email": "kiransabd@gmail.com",
+    "phone": "9347226893",
+    "city": "hyderabad",
+    "source": "waitlist_page",
+    "created_at": "2026-03-03T09:49:44.787Z"
+  },
+  {
+    "id": 3,
+    "name": "Test Signup",
+    "email": "helloclickcutgo@gmail.com",
+    "phone": "9999999999",
+    "city": "Hyderabad",
+    "source": "test",
+    "created_at": "2026-03-03T10:15:42.992Z"
+  },
+  {
+    "id": 4,
+    "name": "CCG Email Test",
+    "email": "test.ccg.verify@gmail.com",
+    "phone": "9000000002",
+    "city": "Hyderabad",
+    "source": "email_test",
+    "created_at": "2026-03-03T10:19:09.064Z"
+  },
+  {
+    "id": 5,
+    "name": "Email Test",
+    "email": "emailtest123ccg@gmail.com",
+    "phone": "9111111111",
+    "city": "Hyderabad",
+    "source": "email_test",
+    "created_at": "2026-03-03T10:23:35.172Z"
+  }
+]
