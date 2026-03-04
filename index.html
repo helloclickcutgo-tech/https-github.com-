@@ -1674,36 +1674,41 @@
       <div class="logo-sub">India's Go-To for Instant Event Reels</div>
     </div>
     <div class="nav-badge">
-      <div class="pip"></div>Launching Soon
+      <div class="pip"></div>Launch Ready · India-Wide
     </div>
   </nav>
 
   <!-- HERO -->
   <section class="hero">
     <div class="event-chips">
+      <span class="chip-label">Perfect for:</span>
       <div class="chip chip-g"><span class="chip-dot"></span>Weddings</div>
       <div class="chip chip-g"><span class="chip-dot"></span>College Fests</div>
       <div class="chip chip-g"><span class="chip-dot"></span>Brand Launches</div>
       <div class="chip chip-o"><span class="chip-dot"></span>Private Parties</div>
       <div class="chip chip-o"><span class="chip-dot"></span>Corporate Events</div>
+      <div class="chip chip-o"><span class="chip-dot"></span>Store Openings</div>
     </div>
 
-    <p class="eyebrow">Instant Reel Creation · We're Launching</p>
+    <p class="eyebrow">Instant Event Reels · Launching Soon</p>
 
     <h1>
-      Your event reel.
-      Delivered
-      <strong><span class="glitch" data-text="in 10 minutes.">in 10 minutes.</span></strong>
+      Your Event Reel.
+      Before
+      <strong><span class="glitch" data-text="The Event Ends.">The Event Ends.</span></strong>
     </h1>
 
     <p class="hero-sub">
-      We send a reel creator to your event. They shoot and edit live — delivering a <strong>polished, Instagram-ready
-        reel in minutes.</strong> While the moment is still alive.
+      Shoot. Edit. Post. Get a professionally edited, <strong>Instagram-ready reel from your event in just 10
+        minutes.</strong> Before the buzz fades.
     </p>
 
     <!-- FORM -->
     <div class="form-wrap" id="formSection">
       <span class="form-eyebrow">Join the Private Waitlist</span>
+      <p class="form-sub" style="font-size: 0.8rem; color: var(--muted); margin-bottom: 1.2rem;">Early members unlock
+        <strong>50% launch pricing</strong> & priority booking.
+      </p>
       <div class="inp-group">
         <div class="inp-field">
           <label for="nameIn">Your Name</label>
@@ -1721,11 +1726,32 @@
           <label for="cityIn">Your City</label>
           <input class="inp" id="cityIn" type="text" placeholder="Your City" autocomplete="address-level2">
         </div>
-        <button class="join-btn" id="joinBtn" onclick="handleJoin()">Get Early Access →</button>
+        <button class="join-btn" id="joinBtn" onclick="handleJoin()">Join the Private Waitlist →</button>
       </div>
-      <p class="form-note">No spam · Free to join · Early members get exclusive launch pricing</p>
-      <div class="spot-pill"><span class="s-dot"></span><span id="formCount">Private Beta · Spots Are Limited</span>
+
+      <div class="benefits-section"
+        style="margin-top: 2rem; border-top: 1px solid rgba(255,77,0,0.1); padding-top: 1.5rem; text-align: left;">
+        <h4
+          style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--orange); margin-bottom: 1rem;">
+          🚀 Early Access Members Get:</h4>
+        <ul
+          style="list-style: none; padding: 0; margin: 0; font-size: 0.85rem; color: var(--text); display: grid; gap: 0.5rem;">
+          <li style="display: flex; align-items: center; gap: 0.5rem;"><span style="color: var(--orange);">●</span> 50%
+            Lifetime discount on all plans</li>
+          <li style="display: flex; align-items: center; gap: 0.5rem;"><span style="color: var(--orange);">●</span>
+            Priority booking during launch week</li>
+          <li style="display: flex; align-items: center; gap: 0.5rem;"><span style="color: var(--orange);">●</span>
+            Direct access to our founding creators</li>
+        </ul>
+        <p style="font-size: 0.75rem; color: var(--muted); margin-top: 1rem; font-style: italic;">Only 100 early access
+          spots available. Once filled, pricing returns to normal.</p>
       </div>
+      <li style="display: flex; align-items: center; gap: 0.5rem;"><span style="color: var(--orange);">●</span>
+        Direct access to our founding creators</li>
+      </ul>
+      <p style="font-size: 0.75rem; color: var(--muted); margin-top: 1rem; font-style: italic;">Only 100 early access
+        spots available. Once filled, pricing returns to normal.</p>
+    </div>
     </div>
 
     <!-- SUCCESS -->
@@ -1743,6 +1769,21 @@
     </div>
   </section>
 
+  <!-- TRUST SIGNALS -->
+  <div class="trust-signals reveal" style="margin-top: 4rem; margin-bottom: 2rem; text-align: center; padding: 0 5vw;">
+    <span
+      style="font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.2em; color: var(--muted); display: block; margin-bottom: 1.5rem;">Launching
+      Soon Across India</span>
+    <div class="city-grid"
+      style="display: flex; justify-content: center; gap: clamp(1rem, 4vw, 3rem); flex-wrap: wrap; opacity: 0.6;">
+      <span style="font-weight: 700; font-size: clamp(0.8rem, 2vw, 1rem);">Hyderabad</span>
+      <span style="font-weight: 700; font-size: clamp(0.8rem, 2vw, 1rem);">Bangalore</span>
+      <span style="font-weight: 700; font-size: clamp(0.8rem, 2vw, 1rem);">Mumbai</span>
+      <span style="font-weight: 700; font-size: clamp(0.8rem, 2vw, 1rem);">Delhi</span>
+    </div>
+    <p style="font-size: 0.75rem; color: var(--muted); margin-top: 1.5rem;">Beta creators joining our nationwide launch.
+    </p>
+  </div>
   <!-- MARQUEE -->
   <div class="marquee-wrap" aria-hidden="true">
     <div class="marquee-inner">
@@ -1762,23 +1803,23 @@
       <div class="steps">
         <div class="step reveal">
           <div class="step-num">01</div>
-          <h3>Book Your Slot</h3>
+          <h3>Book Your Event</h3>
           <p>Tell us your event details. We confirm a creator for your date and time.</p>
         </div>
         <div class="step reveal">
           <div class="step-num">02</div>
-          <h3>Creator Shows Up</h3>
-          <p>Your reel creator arrives at the venue and starts capturing moments immediately.</p>
+          <h3>Creator Arrives</h3>
+          <p>Our professional reel creator captures the absolute best moments as they happen.</p>
         </div>
         <div class="step reveal">
           <div class="step-num">03</div>
-          <h3>Edited On-Site</h3>
-          <p>While you celebrate, we cut, grade, and sync trending audio — live at the venue.</p>
+          <h3>Edited Live</h3>
+          <p>We edit on-site — cutting, grading, and syncing trending audio while the event is on.</p>
         </div>
         <div class="step reveal">
           <div class="step-num">04</div>
-          <h3>Reel in Your Hands</h3>
-          <p>Instagram-ready reel delivered to your phone before you leave. Post while it's hot.</p>
+          <h3>Delivered in Minutes</h3>
+          <p>Instagram-ready reel delivered to your phone before you even leave. Post while it's hot.</p>
         </div>
       </div>
     </div>
@@ -1792,75 +1833,89 @@
       <p class="sec-sub reveal">Timing isn't just important — it's everything. We deliver while your audience is still
         paying attention.</p>
     </div>
-    <div class="toggle-wrap reveal">
-      <div class="toggle">
-        <button class="t-btn bad on" id="tBad" onclick="showPanel('bad')">Without ClickCutGo</button>
-        <button class="t-btn good" id="tGood" onclick="showPanel('good')">With ClickCutGo</button>
-      </div>
     </div>
-    <div class="c-panel vis" id="panelBad">
-      <div class="c-card reveal">
-        <div class="c-badge b-red"><span class="chip-dot" style="background:#ef4444"></span>Without ClickCutGo</div>
-        <ul class="c-list">
-          <li class="c-item"><span class="c-ico">📅</span>
-            <div class="c-text">
-              <h4>Event ends</h4>
-              <p>You search for a videographer. Most aren't available same-day, or charge a premium.</p>
-            </div>
-          </li>
-          <li class="c-item"><span class="c-ico">⏳</span>
-            <div class="c-text">
-              <h4>Days of waiting</h4>
-              <p>You follow up. "Almost ready." More days pass. The buzz fades out.</p>
-            </div>
-          </li>
-          <li class="c-item"><span class="c-ico">📱</span>
-            <div class="c-text">
-              <h4>Group chat goes cold</h4>
-              <p>By the time the reel arrives, nobody's talking about it anymore.</p>
-            </div>
-          </li>
-          <li class="c-item"><span class="c-ico">📉</span>
-            <div class="c-text">
-              <h4>Late post, low reach</h4>
-              <p>Stale content. Low engagement. A moment that deserved more.</p>
-            </div>
-          </li>
-        </ul>
-      </div>
+  </section>
+
+  <!-- MOMENTS MATTER -->
+  <section class="timing" style="padding: 6rem 5vw; background: #080808; text-align: center;">
+    <div style="max-width: 800px; margin: 0 auto;">
+      <span class="sec-eye reveal"
+        style="color: var(--orange); text-transform: uppercase; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.2em;">Timing
+        is Everything</span>
+      <h2 class="sec-title reveal"
+        style="font-family: 'Instrument Serif', serif; font-size: clamp(2.5rem, 6vw, 4.5rem); font-style: italic; margin-top: 1rem;">
+        Moments Go Viral In Real Time</h2>
+      <p class="sec-sub reveal"
+        style="color: var(--muted); font-size: clamp(0.9rem, 1.5vw, 1.1rem); line-height: 1.8; margin-top: 1.5rem;">
+        Events trend while they’re happening, not days later. Reels posted weeks later get a fraction of the reach
+        because the buzz has moved on.
+        <strong>Clickcutgo delivers while the moment is still alive.</strong>
+      </p>
     </div>
-    <div class="c-panel" id="panelGood">
-      <div class="c-card hi reveal">
-        <div class="c-badge b-green"><span class="chip-dot" style="background:var(--green)"></span>With ClickCutGo</div>
-        <ul class="c-list">
-          <li class="c-item"><span class="c-ico">🎬</span>
-            <div class="c-text">
-              <h4>Creator arrives at your event</h4>
-              <p>Your reel creator shows up and starts shooting right away.</p>
-            </div>
-          </li>
-          <li class="c-item"><span class="c-ico">⚡</span>
-            <div class="c-text">
-              <h4>Live editing on-site</h4>
-              <p>Edited while the event is happening — you don't wait for anything.</p>
-            </div>
-          </li>
-          <li class="c-item"><span class="c-ico">📲</span>
-            <div class="c-text">
-              <h4>Reel in minutes</h4>
-              <p>Instagram-ready. In your phone. Before you leave the venue.</p>
-            </div>
-          </li>
-          <li class="c-item"><span class="c-ico">🚀</span>
-            <div class="c-text">
-              <h4>Post while it's alive</h4>
-              <p>Peak engagement. Group chat buzzing. The moment is entirely yours.</p>
-            </div>
-          </li>
-        </ul>
-        <div class="c-footer">Fast delivery · Instagram-ready · On-site</div>
-      </div>
+  </section>
+  <div class="c-panel vis" id="panelBad">
+    <div class="c-card reveal">
+      <div class="c-badge b-red"><span class="chip-dot" style="background:#ef4444"></span>Without ClickCutGo</div>
+      <ul class="c-list">
+        <li class="c-item"><span class="c-ico">📅</span>
+          <div class="c-text">
+            <h4>Event ends</h4>
+            <p>You search for a videographer. Most aren't available same-day, or charge a premium.</p>
+          </div>
+        </li>
+        <li class="c-item"><span class="c-ico">⏳</span>
+          <div class="c-text">
+            <h4>Days of waiting</h4>
+            <p>You follow up. "Almost ready." More days pass. The buzz fades out.</p>
+          </div>
+        </li>
+        <li class="c-item"><span class="c-ico">📱</span>
+          <div class="c-text">
+            <h4>Group chat goes cold</h4>
+            <p>By the time the reel arrives, nobody's talking about it anymore.</p>
+          </div>
+        </li>
+        <li class="c-item"><span class="c-ico">📉</span>
+          <div class="c-text">
+            <h4>Late post, low reach</h4>
+            <p>Stale content. Low engagement. A moment that deserved more.</p>
+          </div>
+        </li>
+      </ul>
     </div>
+  </div>
+  <div class="c-panel" id="panelGood">
+    <div class="c-card hi reveal">
+      <div class="c-badge b-green"><span class="chip-dot" style="background:var(--green)"></span>With ClickCutGo</div>
+      <ul class="c-list">
+        <li class="c-item"><span class="c-ico">🎬</span>
+          <div class="c-text">
+            <h4>Creator arrives at your event</h4>
+            <p>Your reel creator shows up and starts shooting right away.</p>
+          </div>
+        </li>
+        <li class="c-item"><span class="c-ico">⚡</span>
+          <div class="c-text">
+            <h4>Live editing on-site</h4>
+            <p>Edited while the event is happening — you don't wait for anything.</p>
+          </div>
+        </li>
+        <li class="c-item"><span class="c-ico">📲</span>
+          <div class="c-text">
+            <h4>Reel in minutes</h4>
+            <p>Instagram-ready. In your phone. Before you leave the venue.</p>
+          </div>
+        </li>
+        <li class="c-item"><span class="c-ico">🚀</span>
+          <div class="c-text">
+            <h4>Post while it's alive</h4>
+            <p>Peak engagement. Group chat buzzing. The moment is entirely yours.</p>
+          </div>
+        </li>
+      </ul>
+      <div class="c-footer">Fast delivery · Instagram-ready · On-site</div>
+    </div>
+  </div>
   </section>
 
   <!-- FEATURES -->
@@ -2086,7 +2141,7 @@
     </div>
     <div class="foot-divider"></div>
     <div class="foot-bottom">
-      <p class="foot-copy">© 2025 ClickCutGo. All rights reserved.</p>
+      <p class="foot-copy">© 2026 Clickcutgo. All rights reserved.</p>
       <p class="foot-hyd">Made with ❤️ in India</p>
     </div>
   </footer>
