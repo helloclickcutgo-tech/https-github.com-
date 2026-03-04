@@ -1,16 +1,67 @@
-const express = require("express");
-const cors = require("cors");
-const fs = require("fs");
-const path = require("path");
-const nodemailer = require("nodemailer");
+const { Pool } = require("pg");
 require("dotenv").config();
 
 const app = express();
 const PORT = process.env.PORT || 3001;
-const DB_FILE = path.join(__dirname, "signups.json");
-const ANALYTICS_FILE = path.join(__dirname, "analytics.json");
-const CREATORS_FILE = path.join(__dirname, "creators.json");
 const SECRET = process.env.ADMIN_SECRET || "clickcutgo2025";
+
+// ── DATABASE CONFIG ──
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: false } : false
+});
+
+// Initialize database tables
+async function initDB() {
+  try {
+    // Signups table
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS signups (
+        id SERIAL PRIMARY KEY,
+        name TEXT NOT NULL,
+        email TEXT UNIQUE NOT NULL,
+        phone TEXT,
+        city TEXT,
+        source TEXT,
+        feedback TEXT,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      );
+    `);
+
+    // Creators table
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS creators (
+        id SERIAL PRIMARY KEY,
+        name TEXT NOT NULL,
+        email TEXT UNIQUE NOT NULL,
+        phone TEXT,
+        portfolio TEXT NOT NULL,
+        equipment TEXT,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      );
+    `);
+
+    // Analytics table
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS analytics (
+        key TEXT PRIMARY KEY,
+        value INTEGER DEFAULT 0
+      );
+    `);
+
+    // Seed analytics if empty
+    await pool.query(`
+      INSERT INTO analytics (key, value) 
+      VALUES ('visits', 0) 
+      ON CONFLICT (key) DO NOTHING;
+    `);
+
+    console.log("✅ Database initialized (PostgreSQL)");
+  } catch (err) {
+    console.error("❌ Database initialization error:", err);
+  }
+}
+initDB();
 
 // ── MIDDLEWARE ──
 app.use(cors({ origin: "*" }));
@@ -18,16 +69,11 @@ app.use(express.json());
 app.use(express.static(__dirname));
 
 // ── ANALYTICS MIDDLEWARE ──
-function trackVisit(req, res, next) {
+async function trackVisit(req, res, next) {
   // Only track root hits or index.html
   if (req.path === "/" || req.path === "/index.html") {
     try {
-      if (!fs.existsSync(ANALYTICS_FILE)) {
-        fs.writeFileSync(ANALYTICS_FILE, JSON.stringify({ visits: 0 }));
-      }
-      const data = JSON.parse(fs.readFileSync(ANALYTICS_FILE, "utf8"));
-      data.visits = (data.visits || 0) + 1;
-      fs.writeFileSync(ANALYTICS_FILE, JSON.stringify(data, null, 2));
+      await pool.query("UPDATE analytics SET value = value + 1 WHERE key = 'visits'");
     } catch (e) {
       console.error("Analytics Error:", e);
     }
@@ -35,26 +81,6 @@ function trackVisit(req, res, next) {
   next();
 }
 app.use(trackVisit);
-
-// ── JSON "DATABASE" HELPERS ──
-function readDB() {
-  if (!fs.existsSync(DB_FILE)) fs.writeFileSync(DB_FILE, JSON.stringify([]));
-  return JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
-}
-function writeDB(data) {
-  fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
-}
-
-// ── CREATOR DB HELPERS ──
-function readCreators() {
-  if (!fs.existsSync(CREATORS_FILE)) fs.writeFileSync(CREATORS_FILE, JSON.stringify([]));
-  return JSON.parse(fs.readFileSync(CREATORS_FILE, "utf8"));
-}
-function writeCreators(data) {
-  fs.writeFileSync(CREATORS_FILE, JSON.stringify(data, null, 2));
-}
-
-console.log("Database ready — signups.json");
 
 
 
@@ -380,8 +406,8 @@ app.get("/admin", (req, res) => {
   res.sendFile(path.join(__dirname, "admin.html"));
 });
 
-// POST /signup — Save new signup + send welcome email
-app.post("/join", (req, res) => {
+// POST /join — Save new signup + send welcome email
+app.post("/join", async (req, res) => {
   const { name, email, phone, city, source, feedback } = req.body;
 
   if (!name || !email) {
@@ -391,83 +417,85 @@ app.post("/join", (req, res) => {
     return res.status(400).json({ error: "Invalid email address." });
   }
 
-  const signups = readDB();
-  const exists = signups.find(s => s.email === email.trim().toLowerCase());
+  try {
+    const emailClean = email.trim().toLowerCase();
 
-  if (exists) {
-    return res.status(409).json({ error: "This email is already registered." });
+    // Check if exists
+    const check = await pool.query("SELECT id FROM signups WHERE email = $1", [emailClean]);
+    if (check.rows.length > 0) {
+      return res.status(409).json({ error: "This email is already registered." });
+    }
+
+    // Insert
+    const result = await pool.query(
+      "INSERT INTO signups (name, email, phone, city, source, feedback) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id",
+      [name.trim(), emailClean, phone?.trim() || "", city?.trim() || "India", source || "waitlist_page", feedback?.trim() || ""]
+    );
+
+    console.log("New signup: " + name.trim() + " <" + emailClean + ">");
+
+    // Get position by counting total rows
+    const countRes = await pool.query("SELECT COUNT(*) FROM signups");
+    const position = parseInt(countRes.rows[0].count);
+
+    // Send welcome email (non-blocking)
+    sendWelcomeEmail(name.trim(), emailClean, position).catch(err => {
+      console.error("❌ ERROR: Email failed to send:", err);
+    });
+
+    return res.status(201).json({ success: true, message: "You're on the waitlist!" });
+  } catch (err) {
+    console.error("Signup error:", err);
+    return res.status(500).json({ error: "Database error. Please try again later." });
   }
-
-  const newEntry = {
-    id: signups.length + 1,
-    name: name.trim(),
-    email: email.trim().toLowerCase(),
-    phone: phone?.trim() || "",
-    city: city?.trim() || "India",
-    source: source || "waitlist_page",
-    feedback: feedback?.trim() || "",
-    created_at: new Date().toISOString()
-  };
-
-  signups.push(newEntry);
-  writeDB(signups);
-
-  console.log("New signup: " + newEntry.name + " <" + newEntry.email + ">");
-
-  // Send welcome email (non-blocking)
-  sendWelcomeEmail(newEntry.name, newEntry.email, signups.length).catch(err => {
-    console.error("❌ ERROR: Email failed to send:", err);
-  });
-
-  return res.status(201).json({ success: true, message: "You're on the waitlist!" });
 });
 
 // POST /creator-apply — Handle creator applications
-app.post("/creator-apply", (req, res) => {
+app.post("/creator-apply", async (req, res) => {
   const { name, email, phone, portfolio, equipment } = req.body;
 
   if (!name || !email || !portfolio) {
     return res.status(400).json({ error: "Name, Email, and Portfolio are required." });
   }
 
-  const creators = readCreators();
-  const exists = creators.find(c => c.email === email.trim().toLowerCase());
+  try {
+    const emailClean = email.trim().toLowerCase();
 
-  if (exists) {
-    return res.status(409).json({ error: "Application already received with this email." });
+    const check = await pool.query("SELECT id FROM creators WHERE email = $1", [emailClean]);
+    if (check.rows.length > 0) {
+      return res.status(409).json({ error: "Application already received with this email." });
+    }
+
+    await pool.query(
+      "INSERT INTO creators (name, email, phone, portfolio, equipment) VALUES ($1, $2, $3, $4, $5)",
+      [name.trim(), emailClean, phone?.trim() || "", portfolio.trim(), equipment?.trim() || ""]
+    );
+
+    console.log("New Creator Application: " + name.trim() + " <" + emailClean + ">");
+    return res.status(201).json({ success: true, message: "Application received! We'll be in touch." });
+  } catch (err) {
+    console.error("Creator application error:", err);
+    return res.status(500).json({ error: "Database error. Please try again later." });
   }
-
-  const newCreator = {
-    id: creators.length + 1,
-    name: name.trim(),
-    email: email.trim().toLowerCase(),
-    phone: phone?.trim() || "",
-    portfolio: portfolio.trim(),
-    equipment: equipment?.trim() || "",
-    created_at: new Date().toISOString()
-  };
-
-  creators.push(newCreator);
-  writeCreators(creators);
-
-  console.log("New Creator Application: " + newCreator.name + " <" + newCreator.email + ">");
-
-  return res.status(201).json({ success: true, message: "Application received! We'll be in touch." });
 });
 
 // GET /stats — Public count for frontend
-app.get("/stats", (req, res) => {
-  const signups = readDB();
-  let visits = 0;
-  if (fs.existsSync(ANALYTICS_FILE)) {
-    const data = JSON.parse(fs.readFileSync(ANALYTICS_FILE, "utf8"));
-    visits = data.visits || 0;
+app.get("/stats", async (req, res) => {
+  try {
+    const signupRes = await pool.query("SELECT COUNT(*) FROM signups");
+    const visitRes = await pool.query("SELECT value FROM analytics WHERE key = 'visits'");
+
+    const count = parseInt(signupRes.rows[0].count);
+    const visits = parseInt(visitRes.rows[0]?.value || 0);
+
+    return res.json({
+      total_signups: count,
+      total_visits: visits,
+      conversion_rate: visits > 0 ? ((count / visits) * 100).toFixed(1) : 0
+    });
+  } catch (err) {
+    return res.status(500).json({ error: "Error fetching stats" });
   }
-  return res.json({
-    total_signups: signups.length,
-    total_visits: visits,
-    conversion_rate: visits > 0 ? ((signups.length / visits) * 100).toFixed(1) : 0
-  });
 });
 
 // GET /verify-secret?secret=... — Check if secret is correct
@@ -479,57 +507,71 @@ app.get("/verify-secret", (req, res) => {
 });
 
 // GET /signups?secret=... — View all signups
-app.get("/signups", (req, res) => {
+app.get("/signups", async (req, res) => {
   if (req.query.secret !== SECRET) {
     return res.status(401).json({ error: "Unauthorized." });
   }
-  const signups = readDB();
-  const creators = readCreators();
-  let visits = 0;
-  if (fs.existsSync(ANALYTICS_FILE)) {
-    const data = JSON.parse(fs.readFileSync(ANALYTICS_FILE, "utf8"));
-    visits = data.visits || 0;
+  try {
+    const signupRes = await pool.query("SELECT * FROM signups ORDER BY created_at DESC");
+    const creatorRes = await pool.query("SELECT * FROM creators ORDER BY created_at DESC");
+    const visitRes = await pool.query("SELECT value FROM analytics WHERE key = 'visits'");
+
+    const visits = parseInt(visitRes.rows[0]?.value || 0);
+    return res.json({
+      total: signupRes.rows.length,
+      visits,
+      signups: signupRes.rows,
+      creators: creatorRes.rows
+    });
+  } catch (err) {
+    return res.status(500).json({ error: "Error fetching signups" });
   }
-  return res.json({ total: signups.length, visits, signups, creators });
 });
 
 // DELETE /signup/:id?secret=... — Remove a signup
-app.delete("/signup/:id", (req, res) => {
+app.delete("/signup/:id", async (req, res) => {
   if (req.query.secret !== SECRET) {
     return res.status(401).json({ error: "Unauthorized." });
   }
-  let signups = readDB();
-  const before = signups.length;
-  signups = signups.filter(s => s.id !== parseInt(req.params.id));
-  if (signups.length === before) {
-    return res.status(404).json({ error: "Signup not found." });
+  try {
+    const id = parseInt(req.params.id);
+    const result = await pool.query("DELETE FROM signups WHERE id = $1", [id]);
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: "Signup not found." });
+    }
+    return res.json({ success: true });
+  } catch (err) {
+    return res.status(500).json({ error: "Error deleting signup" });
   }
-  writeDB(signups);
-  return res.json({ success: true });
 });
 
 // GET /export-csv?secret=... — Download all signups as CSV
-app.get("/export-csv", (req, res) => {
+app.get("/export-csv", async (req, res) => {
   if (req.query.secret !== SECRET) {
     return res.status(401).json({ error: "Unauthorized." });
   }
-  const signups = readDB();
+  try {
+    const signupRes = await pool.query("SELECT * FROM signups ORDER BY id ASC");
+    const signups = signupRes.rows;
 
-  const headers = ["id", "name", "email", "phone", "city", "source", "created_at"];
-  const csvRows = [headers.join(",")];
+    const headers = ["id", "name", "email", "phone", "city", "source", "created_at"];
+    const csvRows = [headers.join(",")];
 
-  signups.forEach(s => {
-    const row = headers.map(h => {
-      const val = String(s[h] ?? "").replace(/"/g, '""');
-      return `"${val}"`;
+    signups.forEach(s => {
+      const row = headers.map(h => {
+        const val = String(s[h] ?? "").replace(/"/g, '""');
+        return `"${val}"`;
+      });
+      csvRows.push(row.join(","));
     });
-    csvRows.push(row.join(","));
-  });
 
-  const csv = csvRows.join("\r\n");
-  res.setHeader("Content-Type", "text/csv");
-  res.setHeader("Content-Disposition", "attachment; filename=\"signups.csv\"");
-  return res.send(csv);
+    const csv = csvRows.join("\r\n");
+    res.setHeader("Content-Type", "text/csv");
+    res.setHeader("Content-Disposition", "attachment; filename=\"signups.csv\"");
+    return res.send(csv);
+  } catch (err) {
+    return res.status(500).send("Error generating CSV");
+  }
 });
 
 // ── START ──

@@ -14,3 +14,7 @@ services:
         sync: false
       - key: GMAIL_PASS
         sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: NODE_ENV
+        value: production
