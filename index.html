@@ -165,6 +165,19 @@
       color: var(--orange)
     }
 
+    .logo img {
+      height: 80px;
+      width: auto;
+      display: block;
+      transition: height 0.3s ease;
+    }
+
+    @media (max-width: 768px) {
+      .logo img {
+        height: 40px;
+      }
+    }
+
     .logo-sub {
       font-size: clamp(.42rem, .9vw, .52rem);
       font-weight: 600;
@@ -1656,7 +1669,7 @@
   <nav>
     <div class="nav-logo">
       <div class="logo">
-        <img src="logo.png" alt="Clickcutgo Logo" style="height: 32px; width: auto; display: block;">
+        <img src="logo.png" alt="Clickcutgo Logo">
       </div>
       <div class="logo-sub">India's Go-To for Instant Event Reels</div>
     </div>
@@ -2058,7 +2071,7 @@
   <footer>
     <div class="foot-top">
       <div class="logo">
-        <img src="logo.png" alt="Clickcutgo Logo" style="height: 32px; width: auto; display: block;">
+        <img src="logo.png" alt="Clickcutgo Logo">
       </div>
       <p>India's Go-To for Instant Event Reels</p>
     </div>
