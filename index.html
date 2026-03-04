@@ -1656,6 +1656,57 @@
         gap: .35rem
       }
     }
+
+    /* PROMISE STRIP */
+    .promise-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.5rem;
+      background: rgba(255, 122, 56, 0.05);
+      border: 1px solid rgba(255, 122, 56, 0.15);
+      padding: 0.75rem 1.5rem;
+      border-radius: 100px;
+      margin-top: 2rem;
+    }
+
+    .promise-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .promise-icon {
+      font-size: 1rem;
+    }
+
+    .promise-text {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .promise-divider {
+      width: 1px;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    @media (max-width: 600px) {
+      .promise-strip {
+        flex-direction: column;
+        gap: 0.75rem;
+        padding: 1.2rem 2rem;
+        border-radius: 20px;
+        width: 100%;
+        align-items: flex-start;
+      }
+
+      .promise-divider {
+        display: none;
+      }
+    }
   </style>
 </head>
 
@@ -1674,7 +1725,7 @@
       <div class="logo-sub">India's Go-To for Instant Event Reels</div>
     </div>
     <div class="nav-badge">
-      <div class="pip"></div>Launch Ready · India-Wide
+      <div class="pip"></div>Network Ready · Expanding Nationwide
     </div>
   </nav>
 
@@ -1698,10 +1749,17 @@
       <strong><span class="glitch" data-text="The Event Ends.">The Event Ends.</span></strong>
     </h1>
 
-    <p class="hero-sub">
-      Shoot. Edit. Post. Get a professionally edited, <strong>Instagram-ready reel from your event in just 10
-        minutes.</strong> Delivered before the buzz fades — or get a <strong>50% instant refund.</strong>
-    </p>
+    <div class="promise-strip reveal">
+      <div class="promise-item">
+        <span class="promise-icon">⚡</span>
+        <span class="promise-text">10-Min Delivery Promise</span>
+      </div>
+      <div class="promise-divider"></div>
+      <div class="promise-item">
+        <span class="promise-icon">🛡️</span>
+        <span class="promise-text">50% No-Delay Refund</span>
+      </div>
+    </div>
 
     <!-- FORM -->
     <div class="form-wrap" id="formSection">
@@ -1729,25 +1787,38 @@
         <button class="join-btn" id="joinBtn" onclick="handleJoin()">Join the Private Waitlist →</button>
       </div>
 
-      <div class="benefits-section"
-        style="margin-top: 2rem; border-top: 1px solid rgba(255,77,0,0.1); padding-top: 1.5rem; text-align: left;">
+      <div class="benefits-section reveal"
+        style="margin-top: 2rem; border-top: 1px solid rgba(255,122,56,0.15); padding-top: 1.5rem; text-align: left;">
         <h4
-          style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--orange); margin-bottom: 1rem;">
-          🚀 Early Access Members Get:</h4>
-        <ul
-          style="list-style: none; padding: 0; margin: 0; font-size: 0.85rem; color: var(--text); display: grid; gap: 0.5rem;">
-          <li style="display: flex; align-items: center; gap: 0.5rem;"><span style="color: var(--orange);">●</span> 50%
-            Lifetime discount on all plans</li>
-          <li style="display: flex; align-items: center; gap: 0.5rem;"><span style="color: var(--orange);">●</span>
-            <strong>50% Refund Guarantee</strong> if not delivered before event ends
-          </li>
-          <li style="display: flex; align-items: center; gap: 0.5rem;"><span style="color: var(--orange);">●</span>
-            Priority booking during launch week</li>
-          <li style="display: flex; align-items: center; gap: 0.5rem;"><span style="color: var(--orange);">●</span>
-            Direct access to our founding creators</li>
-        </ul>
-        <p style="font-size: 0.75rem; color: var(--muted); margin-top: 1rem; font-style: italic;">Only 100 early access
-          spots available. Once filled, pricing returns to normal.</p>
+          style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.2em; color: var(--orange); margin-bottom: 1.2rem; opacity: 0.8;">
+          Early Subscriber Privileges</h4>
+        <div class="benefits-grid" style="display: grid; gap: 1rem;">
+          <div style="display: flex; align-items: flex-start; gap: 0.75rem;">
+            <div style="color: var(--orange); font-size: 1rem; margin-top: -2px;">🎟️</div>
+            <div>
+              <div style="font-size: 0.85rem; font-weight: 700; color: var(--text);">50% Launch Discount</div>
+              <div style="font-size: 0.75rem; color: var(--muted);">Exclusive rate for our early community.</div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: flex-start; gap: 0.75rem;">
+            <div style="color: var(--orange); font-size: 1rem; margin-top: -2px;">🛡️</div>
+            <div>
+              <div style="font-size: 0.85rem; font-weight: 700; color: var(--text);">Refund Guarantee</div>
+              <div style="font-size: 0.75rem; color: var(--muted);">50% refund if not delivered before event ends.</div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: flex-start; gap: 0.75rem;">
+            <div style="color: var(--orange); font-size: 1rem; margin-top: -2px;">⚡</div>
+            <div>
+              <div style="font-size: 0.85rem; font-weight: 700; color: var(--text);">Priority Boarding</div>
+              <div style="font-size: 0.75rem; color: var(--muted);">First access to our creator network at launch.</div>
+            </div>
+          </div>
+        </div>
+        <p
+          style="font-size: 0.7rem; color: var(--muted); margin-top: 1.2rem; border-left: 2px solid var(--orange); padding-left: 0.75rem;">
+          Limited to the first 100 early access members.
+        </p>
       </div>
     </div>
 
