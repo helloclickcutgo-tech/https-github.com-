@@ -52,5 +52,14 @@
     "city": "blr",
     "source": "waitlist_page",
     "created_at": "2026-03-03T23:09:29.822Z"
+  },
+  {
+    "id": 7,
+    "name": "kiran",
+    "email": "2203051440110@paruluniversity.ac.in",
+    "phone": "9347559369",
+    "city": "blr",
+    "source": "waitlist_page",
+    "created_at": "2026-03-04T07:09:26.239Z"
   }
 ]
