@@ -323,7 +323,7 @@ async function sendWelcomeEmail(name, email, position) {
 
   if (!process.env.GMAIL_USER || !process.env.GMAIL_PASS) {
     console.log("❌ Email credentials MISSING in environment");
-    return;
+    return { success: false, error: "Email credentials missing in environment variables." };
   }
 
   const freshTransporter = nodemailer.createTransport({
