@@ -13,6 +13,7 @@ const SECRET = process.env.ADMIN_SECRET || "clickcutgo2025";
 // ── MIDDLEWARE ──
 app.use(cors({ origin: "*" }));
 app.use(express.json());
+app.use(express.static(__dirname));
 
 // ── JSON "DATABASE" HELPERS ──
 function readDB() {
