@@ -9,6 +9,7 @@ const app = express();
 const PORT = process.env.PORT || 3001;
 const DB_FILE = path.join(__dirname, "signups.json");
 const ANALYTICS_FILE = path.join(__dirname, "analytics.json");
+const CREATORS_FILE = path.join(__dirname, "creators.json");
 const SECRET = process.env.ADMIN_SECRET || "clickcutgo2025";
 
 // ── MIDDLEWARE ──
@@ -42,6 +43,15 @@ function readDB() {
 }
 function writeDB(data) {
   fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
+}
+
+// ── CREATOR DB HELPERS ──
+function readCreators() {
+  if (!fs.existsSync(CREATORS_FILE)) fs.writeFileSync(CREATORS_FILE, JSON.stringify([]));
+  return JSON.parse(fs.readFileSync(CREATORS_FILE, "utf8"));
+}
+function writeCreators(data) {
+  fs.writeFileSync(CREATORS_FILE, JSON.stringify(data, null, 2));
 }
 
 console.log("Database ready — signups.json");
@@ -395,6 +405,39 @@ app.post("/join", (req, res) => {
   return res.status(201).json({ success: true, message: "You're on the waitlist!" });
 });
 
+// POST /creator-apply — Handle creator applications
+app.post("/creator-apply", (req, res) => {
+  const { name, email, phone, portfolio, equipment } = req.body;
+
+  if (!name || !email || !portfolio) {
+    return res.status(400).json({ error: "Name, Email, and Portfolio are required." });
+  }
+
+  const creators = readCreators();
+  const exists = creators.find(c => c.email === email.trim().toLowerCase());
+
+  if (exists) {
+    return res.status(409).json({ error: "Application already received with this email." });
+  }
+
+  const newCreator = {
+    id: creators.length + 1,
+    name: name.trim(),
+    email: email.trim().toLowerCase(),
+    phone: phone?.trim() || "",
+    portfolio: portfolio.trim(),
+    equipment: equipment?.trim() || "",
+    created_at: new Date().toISOString()
+  };
+
+  creators.push(newCreator);
+  writeCreators(creators);
+
+  console.log("New Creator Application: " + newCreator.name + " <" + newCreator.email + ">");
+
+  return res.status(201).json({ success: true, message: "Application received! We'll be in touch." });
+});
+
 // GET /stats — Public count for frontend
 app.get("/stats", (req, res) => {
   const signups = readDB();
@@ -416,12 +459,13 @@ app.get("/signups", (req, res) => {
     return res.status(401).json({ error: "Unauthorized." });
   }
   const signups = readDB();
+  const creators = readCreators();
   let visits = 0;
   if (fs.existsSync(ANALYTICS_FILE)) {
     const data = JSON.parse(fs.readFileSync(ANALYTICS_FILE, "utf8"));
     visits = data.visits || 0;
   }
-  return res.json({ total: signups.length, visits, signups });
+  return res.json({ total: signups.length, visits, signups, creators });
 });
 
 // DELETE /signup/:id?secret=... — Remove a signup

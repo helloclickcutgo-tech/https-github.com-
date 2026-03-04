@@ -161,6 +161,7 @@
       text-transform: uppercase;
       letter-spacing: 0.1em;
       transition: color 0.3s ease;
+      cursor: pointer;
     }
 
     .nav-link:hover {
@@ -807,6 +808,85 @@
 
       .steps::before {
         display: none
+      }
+    }
+
+    /* MODAL */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 8, 8, .96);
+      z-index: 10000;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      animation: fadeIn .3s ease;
+    }
+
+    .modal-content {
+      background: #111;
+      border: 1px solid rgba(255, 77, 0, .15);
+      border-radius: 24px;
+      width: 100%;
+      max-width: 500px;
+      padding: 2.5rem;
+      position: relative;
+      animation: fadeUp .4s ease;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1.2rem;
+      right: 1.2rem;
+      font-size: 1.5rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color .2s;
+    }
+
+    .modal-close:hover {
+      color: var(--orange);
+    }
+
+    .creator-form .field {
+      margin-bottom: 1.2rem;
+    }
+
+    .creator-form label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.5rem;
+    }
+
+    .creator-form input,
+    .creator-form textarea {
+      width: 100%;
+      border: 1px solid rgba(255, 77, 0, .1);
+      background: rgba(255, 77, 0, 0.02);
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      color: var(--text);
+      font-family: inherit;
+      transition: border-color .3s;
+    }
+
+    .creator-form input:focus,
+    .creator-form textarea:focus {
+      border-color: var(--orange);
+      outline: none;
+      background: rgba(255, 77, 0, 0.05);
+    }
+
+    @media(max-width: 768px) {
+      .steps {
+        grid-template-columns: 1fr
       }
     }
 
@@ -1745,8 +1825,7 @@
       <div class="logo-sub">India's Go-To for Instant Event Reels</div>
     </div>
     <div class="nav-right">
-      <a href="https://wa.me/917675957990?text=Hey!%20I'm%20a%20reel%20creator%20and%20I'd%20love%20to%20join%20the%20Clickcutgo%20network.%20Here%20is%20my%20portfolio!%20🎬"
-        class="nav-link" target="_blank">Apply as Creator</a>
+      <span onclick="openCreatorModal()" class="nav-link">Apply as Creator</span>
       <div class="nav-badge">
         <div class="pip"></div>Network Ready · Expanding Nationwide
       </div>
@@ -2189,8 +2268,8 @@
       <h2 class="sec-title" style="margin: 1rem 0;">Are you a <em style="color:var(--orange)">Reel Creator?</em></h2>
       <p class="sec-sub" style="margin-bottom: 2.5rem;">We're looking for professional editors and creators to join our
         expanding nationwide network. Get bookings, shoot premium events, and be part of the instant revolution.</p>
-      <a href="https://wa.me/917675957990?text=Hey!%20I'm%20a%20reel%20creator%20and%20I'd%20love%20to%20join%20the%20Clickcutgo%20network.%20Here%20is%20my%20portfolio!%20🎬"
-        class="cta-btn" target="_blank" style="padding: 1rem 2.5rem; font-size: 0.9rem;">Apply to Join Network</a>
+      <button onclick="openCreatorModal()" class="cta-btn" style="padding: 1rem 2.5rem; font-size: 0.9rem;">Apply to
+        Join Network</button>
     </div>
   </section>
 
@@ -2267,6 +2346,40 @@
       <p class="foot-hyd">Made with ❤️ in India</p>
     </div>
   </footer>
+
+  <div class="modal" id="creatorModal">
+    <div class="modal-content">
+      <span class="modal-close" onclick="closeCreatorModal()">&times;</span>
+      <span class="sec-eye" style="margin-bottom: 0.5rem; display: block;">Talent Application</span>
+      <h3 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 1.5rem;">Join the <em
+          style="color:var(--orange)">Creator Network</em></h3>
+
+      <div class="creator-form">
+        <div class="field">
+          <label>Full Name</label>
+          <input type="text" id="cName" placeholder="Your Name">
+        </div>
+        <div class="field">
+          <label>Email Address</label>
+          <input type="email" id="cEmail" placeholder="your@email.com">
+        </div>
+        <div class="field">
+          <label>Phone Number</label>
+          <input type="tel" id="cPhone" placeholder="+91 00000 00000">
+        </div>
+        <div class="field">
+          <label>Portfolio Link (Instagram / Website)</label>
+          <input type="url" id="cPortfolio" placeholder="https://instagram.com/yourhandle">
+        </div>
+        <div class="field">
+          <label>Primary Gear / Specialization</label>
+          <textarea id="cGear" rows="2" placeholder="e.g. iPhone 15 Pro, Sony A7IV, CapCut Expert"></textarea>
+        </div>
+        <button class="join-btn" id="cBtn" onclick="handleCreatorApply()" style="width: 100%;">Submit Application
+          →</button>
+      </div>
+    </div>
+  </div>
 
   <div class="toast" id="toast"></div>
 
@@ -2345,8 +2458,48 @@
     }, { threshold: .08 });
     document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
+    // CREATOR MODAL
+    function openCreatorModal() { document.getElementById('creatorModal').style.display = 'flex'; }
+    function closeCreatorModal() { document.getElementById('creatorModal').style.display = 'none'; }
+
+    async function handleCreatorApply() {
+      const name = document.getElementById('cName').value.trim();
+      const email = document.getElementById('cEmail').value.trim();
+      const phone = document.getElementById('cPhone').value.trim();
+      const portfolio = document.getElementById('cPortfolio').value.trim();
+      const gear = document.getElementById('cGear').value.trim();
+      const btn = document.getElementById('cBtn');
+
+      if (!name || !email || !portfolio) { showToast('Please fill all required fields'); return; }
+
+      btn.textContent = 'Submitting…'; btn.disabled = true;
+      try {
+        const res = await fetch('/creator-apply', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, phone, portfolio, equipment: gear })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Submission failed');
+
+        showToast('Application sent! 🎬');
+        closeCreatorModal();
+        // Clear form
+        document.querySelectorAll('.creator-form input, .creator-form textarea').forEach(el => el.value = '');
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.textContent = 'Submit Application →'; btn.disabled = false;
+      }
+    }
+
     // ENTER KEY
-    document.addEventListener('keydown', e => { if (e.key === 'Enter' && document.getElementById('formSection').style.display !== 'none') handleJoin() });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        if (document.getElementById('creatorModal').style.display === 'flex') handleCreatorApply();
+        else if (document.getElementById('formSection').style.display !== 'none') handleJoin();
+      }
+    });
   </script>
 </body>
 
