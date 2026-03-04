@@ -56,6 +56,50 @@ async function initDB() {
       ON CONFLICT (key) DO NOTHING;
     `);
 
+    // ── AUTO-MIGRATION ──
+    const countCheck = await pool.query("SELECT COUNT(*) FROM signups");
+    if (parseInt(countCheck.rows[0].count) === 0) {
+      console.log("🗄️ Empty database detected. Checking for JSON data to migrate...");
+      const fs = require("fs");
+      const path = require("path");
+      const signupsFile = path.join(__dirname, "signups.json");
+      const creatorsFile = path.join(__dirname, "creators.json");
+      const analyticsFile = path.join(__dirname, "analytics.json");
+
+      // Migrate Signups
+      if (fs.existsSync(signupsFile)) {
+        const signups = JSON.parse(fs.readFileSync(signupsFile, "utf8"));
+        for (const s of signups) {
+          await pool.query(
+            "INSERT INTO signups (name, email, phone, city, source, feedback, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (email) DO NOTHING",
+            [s.name, s.email, s.phone, s.city, s.source, s.feedback || "", s.created_at]
+          );
+        }
+        console.log(`✅ Migrated ${signups.length} signups from JSON.`);
+      }
+
+      // Migrate Creators
+      if (fs.existsSync(creatorsFile)) {
+        const creators = JSON.parse(fs.readFileSync(creatorsFile, "utf8"));
+        for (const c of creators) {
+          await pool.query(
+            "INSERT INTO creators (name, email, phone, portfolio, equipment, created_at) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (email) DO NOTHING",
+            [c.name, c.email, c.phone, c.portfolio, c.equipment, c.created_at]
+          );
+        }
+        console.log(`✅ Migrated ${creators.length} creators from JSON.`);
+      }
+
+      // Migrate Analytics
+      if (fs.existsSync(analyticsFile)) {
+        const analytics = JSON.parse(fs.readFileSync(analyticsFile, "utf8"));
+        if (analytics.visits) {
+          await pool.query("UPDATE analytics SET value = $1 WHERE key = 'visits'", [analytics.visits]);
+          console.log("✅ Migrated analytics visits.");
+        }
+      }
+    }
+
     console.log("✅ Database initialized (PostgreSQL)");
   } catch (err) {
     console.error("❌ Database initialization error:", err);
