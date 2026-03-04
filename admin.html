@@ -842,23 +842,41 @@
       if (e.key === "Enter") doLogin();
     });
 
-    async function doLogin() {
+    // Check for existing session on load
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedSecret = sessionStorage.getItem('admin_secret');
+      if (savedSecret) {
+        document.getElementById("secret-input").value = savedSecret;
+        doLogin(true); // login silently
+      }
+    });
+
+    async function doLogin(isSilent = false) {
       const key = document.getElementById("secret-input").value.trim();
       if (!key) return;
+
       try {
-        const res = await fetch(`${API}/signups?secret=${encodeURIComponent(key)}`);
+        // Use the faster verification endpoint first
+        const res = await fetch(`${API}/verify-secret?secret=${encodeURIComponent(key)}`);
         if (!res.ok) throw new Error("bad");
+
         SECRET = key;
+        sessionStorage.setItem('admin_secret', key);
+
         document.getElementById("login-screen").style.display = "none";
         document.getElementById("dashboard").style.display = "block";
         loadData();
       } catch {
-        document.getElementById("login-error").style.display = "block";
+        if (!isSilent) {
+          document.getElementById("login-error").style.display = "block";
+          sessionStorage.removeItem('admin_secret');
+        }
       }
     }
 
     function logout() {
       SECRET = "";
+      sessionStorage.removeItem('admin_secret');
       allData = [];
       filtered = [];
       document.getElementById("login-screen").style.display = "flex";

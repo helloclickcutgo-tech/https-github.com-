@@ -453,6 +453,14 @@ app.get("/stats", (req, res) => {
   });
 });
 
+// GET /verify-secret?secret=... — Check if secret is correct
+app.get("/verify-secret", (req, res) => {
+  if (req.query.secret !== SECRET) {
+    return res.status(401).json({ error: "Unauthorized." });
+  }
+  return res.json({ success: true });
+});
+
 // GET /signups?secret=... — View all signups
 app.get("/signups", (req, res) => {
   if (req.query.secret !== SECRET) {
