@@ -1,3 +1,7 @@
+const express = require("express");
+const cors = require("cors");
+const path = require("path");
+const nodemailer = require("nodemailer");
 const { Pool } = require("pg");
 require("dotenv").config();
 
