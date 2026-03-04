@@ -339,17 +339,34 @@ async function sendWelcomeEmail(name, email, position) {
 
   try {
     console.log(`✉️ Sending mail via SMTP...`);
-    await freshTransporter.sendMail({
+    const info = await freshTransporter.sendMail({
       from: `"ClickCutGo" <${process.env.GMAIL_USER}>`,
       to: email,
       subject: `🎉 You're #${position} on the ClickCutGo Waitlist, ${name}!`,
       html: buildWelcomeEmail(name, position),
     });
-    console.log(`✅ Welcome email sent to: ${email}`);
+    console.log(`✅ Welcome email sent to: ${email} (ID: ${info.messageId})`);
+    return { success: true, messageId: info.messageId };
   } catch (err) {
-    console.error(`❌ Email failed for ${email}:`, err.message);
+    console.error(`❌ Email failed for ${email}:`, err);
+    return { success: false, error: err.message };
   }
 }
+
+// ── TEST EMAIL ENDPOINT ──
+app.post("/test-email", async (req, res) => {
+  const { secret, email } = req.body;
+  if (secret !== SECRET) return res.status(401).json({ error: "Unauthorized" });
+  if (!email) return res.status(400).json({ error: "Email required" });
+
+  console.log(`🧪 Diagnostic: Sending test email to ${email}...`);
+  const result = await sendWelcomeEmail("Test User", email, 0);
+  if (result.success) {
+    res.json({ success: true, message: "Test email sent! Check your inbox." });
+  } else {
+    res.status(500).json({ success: false, error: result.error, hint: "Check your Environment Variables and Gmail App Password." });
+  }
+});
 
 // ── ROUTES ──
 

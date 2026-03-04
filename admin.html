@@ -704,6 +704,8 @@
       </div>
       <div class="header-right">
         <span class="last-updated" id="last-updated">—</span>
+        <button class="btn-sm" style="background: #3b82f6; color: white;" onclick="sendTestEmail()">🧪 Send Test
+          Email</button>
         <button class="btn-sm btn-export" onclick="exportCSV()">⬇ Export CSV</button>
         <button class="btn-sm btn-logout" onclick="logout()">Log out</button>
       </div>
@@ -1059,6 +1061,27 @@
         await loadData();
       } catch {
         showToast("Failed to delete entry", "error");
+      }
+    }
+
+    // ── DIAGNOSTIC: TEST EMAIL ──
+    async function sendTestEmail() {
+      const email = prompt("Enter email address to send test to:", "");
+      if (!email) return;
+
+      showToast("Sending test email...", "info");
+      try {
+        const res = await fetch(`${API}/test-email`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ secret: SECRET, email: email })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed");
+        showToast("Test email sent! Check inbox.", "success");
+      } catch (err) {
+        alert(`❌ Email Error: ${err.message}\n\nCheck: \n1. Render Environment Variables\n2. Gmail App Password\n3. Gmail Security Settings`);
+        showToast("Email failed", "error");
       }
     }
 
