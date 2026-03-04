@@ -144,7 +144,27 @@
       backdrop-filter: blur(28px);
       -webkit-backdrop-filter: blur(28px);
       border-bottom: 1px solid rgba(255, 77, 0, .07);
-      gap: .8rem
+      gap: 1.5rem
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+    }
+
+    .nav-link {
+      font-size: clamp(.6rem, .9vw, .7rem);
+      font-weight: 700;
+      color: rgba(244, 239, 232, 0.6);
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      transition: color 0.3s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--orange);
     }
 
     .nav-logo {
@@ -1724,8 +1744,12 @@
       </div>
       <div class="logo-sub">India's Go-To for Instant Event Reels</div>
     </div>
-    <div class="nav-badge">
-      <div class="pip"></div>Network Ready · Expanding Nationwide
+    <div class="nav-right">
+      <a href="https://wa.me/917675957990?text=Hey!%20I'm%20a%20reel%20creator%20and%20I'd%20love%20to%20join%20the%20Clickcutgo%20network.%20Here%20is%20my%20portfolio!%20🎬"
+        class="nav-link" target="_blank">Apply as Creator</a>
+      <div class="nav-badge">
+        <div class="pip"></div>Network Ready · Expanding Nationwide
+      </div>
     </div>
   </nav>
 
@@ -2154,6 +2178,19 @@
         If your reel isn't delivered before your event ends, you'll receive a <strong>50% instant refund</strong> on
         your booking. No questions asked.
       </p>
+    </div>
+  </section>
+
+  <!-- CREATOR CTA -->
+  <section class="creator-cta reveal"
+    style="padding: 6rem 5vw; background: linear-gradient(180deg, rgba(8,8,8,0) 0%, rgba(255,122,56,0.03) 100%); border-top: 1px solid rgba(255,122,56,0.05); text-align: center;">
+    <div style="max-width: 600px; margin: 0 auto;">
+      <span class="sec-eye">Join the Network</span>
+      <h2 class="sec-title" style="margin: 1rem 0;">Are you a <em style="color:var(--orange)">Reel Creator?</em></h2>
+      <p class="sec-sub" style="margin-bottom: 2.5rem;">We're looking for professional editors and creators to join our
+        expanding nationwide network. Get bookings, shoot premium events, and be part of the instant revolution.</p>
+      <a href="https://wa.me/917675957990?text=Hey!%20I'm%20a%20reel%20creator%20and%20I'd%20love%20to%20join%20the%20Clickcutgo%20network.%20Here%20is%20my%20portfolio!%20🎬"
+        class="cta-btn" target="_blank" style="padding: 1rem 2.5rem; font-size: 0.9rem;">Apply to Join Network</a>
     </div>
   </section>
 
