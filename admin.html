@@ -664,70 +664,70 @@
 
     <main>
       <!-- Stats -->
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-label">Total Signups</div>
-          <div class="stat-value gradient-text" id="stat-total">—</div>
-          <div class="stat-sub">All time waitlist entries</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Today's Signups</div>
-          <div class="stat-value green-text" id="stat-today">—</div>
-          <div class="stat-sub">Joined today</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Top City</div>
-          <div class="stat-value" id="stat-city" style="font-size:22px; padding-top:8px;">—</div>
-          <div class="stat-sub">Most popular location</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Latest Signup</div>
-          <div class="stat-value" id="stat-latest" style="font-size:14px; padding-top:12px; font-weight:600;">—</div>
-          <div class="stat-sub" id="stat-latest-time">—</div>
-        </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Visits</div>
+        <div class="stat-value gradient-text" id="stat-visits">—</div>
+        <div class="stat-sub">Page views tracked</div>
       </div>
-
-      <!-- Table -->
-      <div class="table-section">
-        <div class="table-header">
-          <div class="table-title">All Signups</div>
-          <div class="search-box">
-            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <circle cx="11" cy="11" r="8" />
-              <path d="m21 21-4.35-4.35" />
-            </svg>
-            <input type="text" id="search-input" placeholder="Search name, email, city…" oninput="filterData()" />
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>City</th>
-                <th>Source</th>
-                <th>Joined At</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="table-body">
-              <tr class="loading-row">
-                <td colspan="8"><span class="spinner"></span> Loading data…</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="table-footer">
-          <span id="row-count">—</span>
-          <div class="pagination" id="pagination"></div>
-        </div>
+      <div class="stat-card">
+        <div class="stat-label">Conversion Rate</div>
+        <div class="stat-value green-text" id="stat-conv">—</div>
+        <div class="stat-sub">Signups / Visits</div>
       </div>
-    </main>
+      <div class="stat-card">
+        <div class="stat-label">Total Signups</div>
+        <div class="stat-value gradient-text" id="stat-total">—</div>
+        <div class="stat-sub">All time entries</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Latest Signup</div>
+        <div class="stat-value" id="stat-latest" style="font-size:14px; padding-top:12px; font-weight:600;">—</div>
+        <div class="stat-sub" id="stat-latest-time">—</div>
+      </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-section">
+    <div class="table-header">
+      <div class="table-title">All Signups</div>
+      <div class="search-box">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.35-4.35" />
+        </svg>
+        <input type="text" id="search-input" placeholder="Search name, email, city…" oninput="filterData()" />
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>City</th>
+            <th>Source</th>
+            <th>Feedback / Ideas</th>
+            <th>Joined At</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="table-body">
+          <tr class="loading-row">
+            <td colspan="8"><span class="spinner"></span> Loading data…</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-footer">
+      <span id="row-count">—</span>
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </div>
+  </main>
   </div>
 
   <!-- Toast -->
@@ -777,10 +777,17 @@
         const res = await fetch(`${API}/signups?secret=${encodeURIComponent(SECRET)}`);
         const json = await res.json();
         allData = json.signups || [];
+        const visits = json.visits || 0;
         allData.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
         filtered = [...allData];
         currentPage = 1;
-        renderStats();
+
+        // Render Analytics
+        document.getElementById("stat-visits").textContent = visits;
+        document.getElementById("stat-total").textContent = allData.length;
+        const conv = visits > 0 ? ((allData.length / visits) * 100).toFixed(1) : 0;
+        document.getElementById("stat-conv").textContent = conv + "%";
+
         renderTable();
         document.getElementById("last-updated").textContent =
           "Updated: " + new Date().toLocaleTimeString();
@@ -832,20 +839,25 @@
         return;
       }
 
-      tbody.innerHTML = pageData.map(s => `
-      <tr>
-        <td class="td-id">${s.id}</td>
-        <td class="td-name">${esc(s.name)}</td>
-        <td class="td-email">${esc(s.email)}</td>
-        <td class="td-phone">${esc(s.phone) || '<span style="color:#4a4a5a">—</span>'}</td>
-        <td><span class="city-pill">${esc(s.city)}</span></td>
-        <td><span class="source-pill">${esc(s.source)}</span></td>
-        <td class="td-date">${formatDate(s.created_at)}</td>
-        <td>
-          <button class="btn-del" onclick="deleteEntry(${s.id})">Delete</button>
-        </td>
-      </tr>
-    `).join("");
+      tbody.innerHTML = pageData.map(s => {
+        const joined = new Date(s.created_at).toLocaleDateString() + ' ' + new Date(s.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const feedbackText = s.feedback ? (s.feedback.length > 30 ? esc(s.feedback.substring(0, 30)) + "..." : esc(s.feedback)) : "—";
+        const feedbackTitle = esc(s.feedback || "No feedback");
+
+        return `
+          <tr>
+            <td class="td-id">#${s.id}</td>
+            <td class="td-name">${esc(s.name)}</td>
+            <td class="td-email">${esc(s.email)}</td>
+            <td class="td-phone">${esc(s.phone) || '<span style="color:#4a4a5a">—</span>'}</td>
+            <td><span class="city-pill">${esc(s.city)}</span></td>
+            <td><span class="source-pill">${esc(s.source)}</span></td>
+            <td title="${feedbackTitle}" style="color: var(--muted); cursor: help;">${feedbackText}</td>
+            <td class="td-date">${joined}</td>
+            <td><button class="btn-del" onclick="deleteEntry(${s.id})">Remove</button></td>
+          </tr>
+        `;
+      }).join("");
 
       document.getElementById("row-count").textContent =
         `Showing ${start + 1}–${Math.min(start + PAGE_SIZE, filtered.length)} of ${filtered.length} entries`;

@@ -1808,7 +1808,14 @@
           <label for="cityIn">Your City</label>
           <input class="inp" id="cityIn" type="text" placeholder="Your City" autocomplete="address-level2">
         </div>
-        <button class="join-btn" id="joinBtn" onclick="handleJoin()">Join the Private Waitlist →</button>
+        <div class="inp-field" style="grid-column: span 2;">
+          <label for="feedbackIn">Anything you want to say to us? (Feedback, Ideas, etc.)</label>
+          <textarea class="inp" id="feedbackIn" rows="3"
+            placeholder="Tell us about your event, feedback on pricing, or any ideas you have!"
+            style="resize: none; padding-top: 12px;"></textarea>
+        </div>
+        <button class="join-btn" id="joinBtn" onclick="handleJoin()" style="grid-column: span 2;">Join the Private
+          Waitlist →</button>
       </div>
 
       <div class="benefits-section reveal"
@@ -2074,8 +2081,6 @@
           <li>1 Hour Shoot</li>
           <li>1 Edited Reel</li>
           <li><strong>10-Min Delivery</strong></li>
-          <li>Shot on Latest iPhone</li>
-          <li>Signature Color Grade</li>
           <li>Clickcutgo Brand Watermark</li>
         </ul>
       </div>
@@ -2092,8 +2097,6 @@
           <li>Up to 3 Hours Shoot</li>
           <li>3 Edited Reels</li>
           <li><strong>10-Min Delivery</strong></li>
-          <li>Priority Editing</li>
-          <li>Signature Color Grade</li>
           <li>Clickcutgo Brand Watermark</li>
         </ul>
       </div>
@@ -2120,7 +2123,6 @@
           <li>Portraits</li>
           <li>Raw Data</li>
           <li>Complementary Pen Drive</li>
-          <li>Signature Color Grade</li>
           <li>Clickcutgo Brand Watermark</li>
         </ul>
       </div>
@@ -2140,7 +2142,6 @@
           <li>Portraits</li>
           <li>Raw Data</li>
           <li>Complementary Pen Drive</li>
-          <li>Signature Color Grade</li>
           <li>Clickcutgo Brand Watermark</li>
         </ul>
       </div>
@@ -2161,7 +2162,6 @@
           <li>Onsite Creator</li>
           <li>Raw Data</li>
           <li>Complementary Pen Drive</li>
-          <li>Signature Color Grade</li>
           <li>Clickcutgo Brand Watermark</li>
         </ul>
       </div>
@@ -2305,12 +2305,13 @@
       const email = document.getElementById('emailIn').value.trim();
       const phone = document.getElementById('phoneIn').value.trim();
       const city = document.getElementById('cityIn').value.trim();
+      const feedback = document.getElementById('feedbackIn').value.trim();
       const btn = document.getElementById('joinBtn');
       if (!name) { shake('nameIn'); return }
       if (!email || !email.includes('@')) { shake('emailIn'); return }
       btn.textContent = 'Joining…'; btn.disabled = true;
       try {
-        const res = await fetch('/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email, phone: phone || null, city: city || 'Not Specified', source: 'waitlist_page' }) });
+        const res = await fetch('/join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email, phone: phone || null, city: city || 'Not Specified', feedback: feedback || null, source: 'waitlist_page' }) });
         if (res.status === 409) { btn.textContent = 'Already on the waitlist!'; shake('emailIn'); setTimeout(() => { btn.textContent = 'Get Early Access →'; btn.disabled = false }, 3000); return }
         if (!res.ok) throw new Error('Signup failed');
       } catch (err) {

@@ -8,12 +8,32 @@ require("dotenv").config();
 const app = express();
 const PORT = process.env.PORT || 3001;
 const DB_FILE = path.join(__dirname, "signups.json");
+const ANALYTICS_FILE = path.join(__dirname, "analytics.json");
 const SECRET = process.env.ADMIN_SECRET || "clickcutgo2025";
 
 // ── MIDDLEWARE ──
 app.use(cors({ origin: "*" }));
 app.use(express.json());
 app.use(express.static(__dirname));
+
+// ── ANALYTICS MIDDLEWARE ──
+function trackVisit(req, res, next) {
+  // Only track root hits or index.html
+  if (req.path === "/" || req.path === "/index.html") {
+    try {
+      if (!fs.existsSync(ANALYTICS_FILE)) {
+        fs.writeFileSync(ANALYTICS_FILE, JSON.stringify({ visits: 0 }));
+      }
+      const data = JSON.parse(fs.readFileSync(ANALYTICS_FILE, "utf8"));
+      data.visits = (data.visits || 0) + 1;
+      fs.writeFileSync(ANALYTICS_FILE, JSON.stringify(data, null, 2));
+    } catch (e) {
+      console.error("Analytics Error:", e);
+    }
+  }
+  next();
+}
+app.use(trackVisit);
 
 // ── JSON "DATABASE" HELPERS ──
 function readDB() {
@@ -334,11 +354,11 @@ app.get("/admin", (req, res) => {
 });
 
 // POST /signup — Save new signup + send welcome email
-app.post("/signup", async (req, res) => {
-  const { name, email, phone, city, source } = req.body;
+app.post("/join", (req, res) => {
+  const { name, email, phone, city, source, feedback } = req.body;
 
   if (!name || !email) {
-    return res.status(400).json({ error: "Name and email are required." });
+    return res.status(400).json({ error: "Name and Email are required." });
   }
   if (!email.includes("@")) {
     return res.status(400).json({ error: "Invalid email address." });
@@ -358,6 +378,7 @@ app.post("/signup", async (req, res) => {
     phone: phone?.trim() || "",
     city: city?.trim() || "India",
     source: source || "waitlist_page",
+    feedback: feedback?.trim() || "",
     created_at: new Date().toISOString()
   };
 
@@ -377,7 +398,16 @@ app.post("/signup", async (req, res) => {
 // GET /stats — Public count for frontend
 app.get("/stats", (req, res) => {
   const signups = readDB();
-  return res.json({ total_signups: signups.length });
+  let visits = 0;
+  if (fs.existsSync(ANALYTICS_FILE)) {
+    const data = JSON.parse(fs.readFileSync(ANALYTICS_FILE, "utf8"));
+    visits = data.visits || 0;
+  }
+  return res.json({
+    total_signups: signups.length,
+    total_visits: visits,
+    conversion_rate: visits > 0 ? ((signups.length / visits) * 100).toFixed(1) : 0
+  });
 });
 
 // GET /signups?secret=... — View all signups
@@ -386,7 +416,12 @@ app.get("/signups", (req, res) => {
     return res.status(401).json({ error: "Unauthorized." });
   }
   const signups = readDB();
-  return res.json({ total: signups.length, signups });
+  let visits = 0;
+  if (fs.existsSync(ANALYTICS_FILE)) {
+    const data = JSON.parse(fs.readFileSync(ANALYTICS_FILE, "utf8"));
+    visits = data.visits || 0;
+  }
+  return res.json({ total: signups.length, visits, signups });
 });
 
 // DELETE /signup/:id?secret=... — Remove a signup
