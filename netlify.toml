@@ -7,8 +7,38 @@
   to = "/.netlify/functions/api/:splat"
   status = 200
 
-# Optional: Reroute all backend traffic explicitly if they don't start with /api
+# Reroute Backend API endpoints directly to serverless function
 [[redirects]]
-  from = "/*"
-  to = "/.netlify/functions/api/:splat"
+  from = "/join"
+  to = "/.netlify/functions/api/join"
+  status = 200
+
+[[redirects]]
+  from = "/creator-apply"
+  to = "/.netlify/functions/api/creator-apply"
+  status = 200
+
+[[redirects]]
+  from = "/stats"
+  to = "/.netlify/functions/api/stats"
+  status = 200
+
+[[redirects]]
+  from = "/signups"
+  to = "/.netlify/functions/api/signups"
+  status = 200
+
+[[redirects]]
+  from = "/signup/*"
+  to = "/.netlify/functions/api/signup/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/test-email"
+  to = "/.netlify/functions/api/test-email"
+  status = 200
+
+[[redirects]]
+  from = "/export-csv"
+  to = "/.netlify/functions/api/export-csv"
   status = 200
