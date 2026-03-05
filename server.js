@@ -13,23 +13,30 @@ const SECRET = process.env.ADMIN_SECRET || "clickcutgo2025";
 let db;
 try {
   let serviceAccount;
-  if (process.env.FIREBASE_CERT) {
-    // If running on Netlify/Render with the cert injected as an env var
-    console.log("🔒 Loading Firebase credentials from environment variable (FIREBASE_CERT).");
-    serviceAccount = JSON.parse(process.env.FIREBASE_CERT);
+
+  // 1. Check for the user-requested FIREBASE_SERVICE_ACCOUNT (or FIREBASE_CERT we used previously)
+  if (process.env.FIREBASE_SERVICE_ACCOUNT || process.env.FIREBASE_CERT) {
+    console.log("🔒 Loading Firebase credentials from environment variable.");
+    const certString = process.env.FIREBASE_SERVICE_ACCOUNT || process.env.FIREBASE_CERT;
+    serviceAccount = JSON.parse(certString);
   } else {
-    // If running locally
+    // 2. Local fallback using fs.readFileSync (This prevents Netlify's bundler from crashing on missing require)
     console.log("📂 Loading Firebase credentials from local file.");
-    serviceAccount = require("./firebase-service-account.json");
+    const fs = require('fs');
+    serviceAccount = JSON.parse(fs.readFileSync("./firebase-service-account.json", "utf8"));
   }
 
-  admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount)
-  });
+  // 3. Initialize Firebase Admin if not already initialized
+  if (!admin.apps.length) {
+    admin.initializeApp({
+      credential: admin.credential.cert(serviceAccount)
+    });
+  }
+
   db = admin.firestore();
   console.log("✅ Firebase Admin initialized successfully.");
 } catch (error) {
-  console.warn("⚠️  Could not initialize Firebase Admin! Ensure FIREBASE_CERT is set or 'firebase-service-account.json' exists.");
+  console.warn("⚠️  Could not initialize Firebase Admin! Ensure FIREBASE_SERVICE_ACCOUNT is set in Netlify Environment Variables.");
   console.error(error);
   db = null;
 }
