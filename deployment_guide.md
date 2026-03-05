@@ -1,32 +1,28 @@
-## 2. Setup Supabase Database (FREE)
+## 2. Setup Firebase (FREE)
 
-1.  Go to [Supabase.com](https://supabase.com) and sign in (use GitHub for 1-click).
-2.  Click **New Project**. Name it `clickcutgo`, set a password, and pick the region closest to you.
-3.  Wait 1-2 mins for it to set up.
-4.  Go to **Project Settings** (the gear icon on the left) -> **Database**.
-5.  Scroll down to **Connection String**.
-6.  Select **URI** and copy the string. It looks like:
-    `postgresql://postgres.[YOUR-USER]:[YOUR-PASSWORD]@aws-0-us-east-1.pooler.supabase.com:6543/postgres`
-    *(Make sure to replace `[YOUR-PASSWORD]` with the password you chose!)*
+1. You have already completed this step by downloading the `firebase-service-account.json` file.
+2. In your deployment environment (like Render), you will need to provide these credentials. The easiest way is to either:
+   - Upload the `firebase-service-account.json` securely to your server.
+   - Or, copy the JSON file contents and store them as a single environment variable (e.g., `FIREBASE_CERT`), then update `server.js` to parse it. 
 
 ## 3. Deploy on Render
 
 1.  Go to your **Web Service** on Render.
 2.  Click the **Environment** tab.
 3.  Add/Edit the following **Environment Variables**:
-    -   `DATABASE_URL`: Paste your **Supabase Connection URI**.
     -   `GMAIL_USER`: Your Gmail.
     -   `GMAIL_PASS`: Your Gmail App Password.
     -   `ADMIN_SECRET`: Your chosen admin password.
     -   `NODE_ENV`: Set to `production`.
-4.  Click **Save Changes**.
+    *(Note: You no longer need `DATABASE_URL`!)*
+4. If Render allows secret files, upload your `firebase-service-account.json`. If not, we will need to update `server.js` to read the Firebase credentials from an environment variable.
+5.  Click **Save Changes**.
 
 ## 4. Auto-Migration
 
 I have automated the migration for you! Once your site is "Live" on Render:
-1. It will automatically connect to Supabase.
-2. If the database is empty, it will pull your 8 signups from the JSON files and move them to Supabase.
-3. You can verify this by checking your `/admin` panel.
+1. It will automatically connect to Firebase.
+2. If the Firebase database is empty, it will pull any signups from your local JSON files and move them to Firestore.
 
 ## 4. Verify Deployment
 

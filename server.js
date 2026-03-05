@@ -2,67 +2,44 @@ const express = require("express");
 const cors = require("cors");
 const path = require("path");
 const nodemailer = require("nodemailer");
-const { Pool } = require("pg");
+const admin = require("firebase-admin");
 require("dotenv").config();
 
 const app = express();
 const PORT = process.env.PORT || 3001;
 const SECRET = process.env.ADMIN_SECRET || "clickcutgo2025";
 
-// ── DATABASE CONFIG ──
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: false } : false
-});
+// ── FIREBASE CONFIG ──
+let db;
+try {
+  let serviceAccount;
+  if (process.env.FIREBASE_CERT) {
+    // If running on Netlify/Render with the cert injected as an env var
+    console.log("🔒 Loading Firebase credentials from environment variable (FIREBASE_CERT).");
+    serviceAccount = JSON.parse(process.env.FIREBASE_CERT);
+  } else {
+    // If running locally
+    console.log("📂 Loading Firebase credentials from local file.");
+    serviceAccount = require("./firebase-service-account.json");
+  }
 
-// Initialize database tables
+  admin.initializeApp({
+    credential: admin.credential.cert(serviceAccount)
+  });
+  db = admin.firestore();
+  console.log("✅ Firebase Admin initialized successfully.");
+} catch (error) {
+  console.warn("⚠️  Could not initialize Firebase Admin! Ensure FIREBASE_CERT is set or 'firebase-service-account.json' exists.");
+  console.error(error);
+  db = null;
+}
+
+// Initialize database tables (Migration from JSON if empty)
 async function initDB() {
+  if (!db) return;
   try {
-    // Signups table
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS signups (
-        id SERIAL PRIMARY KEY,
-        name TEXT NOT NULL,
-        email TEXT UNIQUE NOT NULL,
-        phone TEXT,
-        city TEXT,
-        source TEXT,
-        feedback TEXT,
-        created_at TIMESTAMPTZ DEFAULT NOW()
-      );
-    `);
-
-    // Creators table
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS creators (
-        id SERIAL PRIMARY KEY,
-        name TEXT NOT NULL,
-        email TEXT UNIQUE NOT NULL,
-        phone TEXT,
-        portfolio TEXT NOT NULL,
-        equipment TEXT,
-        created_at TIMESTAMPTZ DEFAULT NOW()
-      );
-    `);
-
-    // Analytics table
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS analytics (
-        key TEXT PRIMARY KEY,
-        value INTEGER DEFAULT 0
-      );
-    `);
-
-    // Seed analytics if empty
-    await pool.query(`
-      INSERT INTO analytics (key, value) 
-      VALUES ('visits', 0) 
-      ON CONFLICT (key) DO NOTHING;
-    `);
-
-    // ── AUTO-MIGRATION ──
-    const countCheck = await pool.query("SELECT COUNT(*) FROM signups");
-    if (parseInt(countCheck.rows[0].count) === 0) {
+    const signupsSnapshot = await db.collection("signups").limit(1).get();
+    if (signupsSnapshot.empty) {
       console.log("🗄️ Empty database detected. Checking for JSON data to migrate...");
       const fs = require("fs");
       const path = require("path");
@@ -73,24 +50,30 @@ async function initDB() {
       // Migrate Signups
       if (fs.existsSync(signupsFile)) {
         const signups = JSON.parse(fs.readFileSync(signupsFile, "utf8"));
+        const batch = db.batch();
         for (const s of signups) {
-          await pool.query(
-            "INSERT INTO signups (name, email, phone, city, source, feedback, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (email) DO NOTHING",
-            [s.name, s.email, s.phone, s.city, s.source, s.feedback || "", s.created_at]
-          );
+          const docRef = db.collection("signups").doc();
+          batch.set(docRef, {
+            name: s.name, email: s.email, phone: s.phone, city: s.city,
+            source: s.source, feedback: s.feedback || "", created_at: s.created_at || new Date().toISOString()
+          });
         }
+        await batch.commit();
         console.log(`✅ Migrated ${signups.length} signups from JSON.`);
       }
 
       // Migrate Creators
       if (fs.existsSync(creatorsFile)) {
         const creators = JSON.parse(fs.readFileSync(creatorsFile, "utf8"));
+        const batch = db.batch();
         for (const c of creators) {
-          await pool.query(
-            "INSERT INTO creators (name, email, phone, portfolio, equipment, created_at) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (email) DO NOTHING",
-            [c.name, c.email, c.phone, c.portfolio, c.equipment, c.created_at]
-          );
+          const docRef = db.collection("creators").doc();
+          batch.set(docRef, {
+            name: c.name, email: c.email, phone: c.phone, portfolio: c.portfolio,
+            equipment: c.equipment, created_at: c.created_at || new Date().toISOString()
+          });
         }
+        await batch.commit();
         console.log(`✅ Migrated ${creators.length} creators from JSON.`);
       }
 
@@ -98,13 +81,12 @@ async function initDB() {
       if (fs.existsSync(analyticsFile)) {
         const analytics = JSON.parse(fs.readFileSync(analyticsFile, "utf8"));
         if (analytics.visits) {
-          await pool.query("UPDATE analytics SET value = $1 WHERE key = 'visits'", [analytics.visits]);
+          await db.collection("analytics").doc("visits").set({ value: parseInt(analytics.visits) || 0 }, { merge: true });
           console.log("✅ Migrated analytics visits.");
         }
       }
     }
-
-    console.log("✅ Database initialized (PostgreSQL)");
+    console.log("✅ Database initialized (Firestore)");
   } catch (err) {
     console.error("❌ Database initialization error:", err);
   }
@@ -121,7 +103,11 @@ async function trackVisit(req, res, next) {
   // Only track root hits or index.html
   if (req.path === "/" || req.path === "/index.html") {
     try {
-      await pool.query("UPDATE analytics SET value = value + 1 WHERE key = 'visits'");
+      if (db) {
+        await db.collection("analytics").doc("visits").set({
+          value: admin.firestore.FieldValue.increment(1)
+        }, { merge: true });
+      }
     } catch (e) {
       console.error("Analytics Error:", e);
     }
@@ -456,6 +442,7 @@ app.get("/admin", (req, res) => {
 
 // POST /join — Save new signup + send welcome email
 app.post("/join", async (req, res) => {
+  if (!db) return res.status(500).json({ error: "Database not configured." });
   const { name, email, phone, city, source, feedback } = req.body;
 
   if (!name || !email) {
@@ -469,22 +456,27 @@ app.post("/join", async (req, res) => {
     const emailClean = email.trim().toLowerCase();
 
     // Check if exists
-    const check = await pool.query("SELECT id FROM signups WHERE email = $1", [emailClean]);
-    if (check.rows.length > 0) {
+    const checkSnapshot = await db.collection("signups").where("email", "==", emailClean).limit(1).get();
+    if (!checkSnapshot.empty) {
       return res.status(409).json({ error: "This email is already registered." });
     }
 
     // Insert
-    const result = await pool.query(
-      "INSERT INTO signups (name, email, phone, city, source, feedback) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id",
-      [name.trim(), emailClean, phone?.trim() || "", city?.trim() || "India", source || "waitlist_page", feedback?.trim() || ""]
-    );
+    await db.collection("signups").add({
+      name: name.trim(),
+      email: emailClean,
+      phone: phone?.trim() || "",
+      city: city?.trim() || "India",
+      source: source || "waitlist_page",
+      feedback: feedback?.trim() || "",
+      created_at: new Date().toISOString()
+    });
 
     console.log("New signup: " + name.trim() + " <" + emailClean + ">");
 
     // Get position by counting total rows
-    const countRes = await pool.query("SELECT COUNT(*) FROM signups");
-    const position = parseInt(countRes.rows[0].count);
+    const countSnapshot = await db.collection("signups").count().get();
+    const position = countSnapshot.data().count;
 
     // Send welcome email (non-blocking)
     sendWelcomeEmail(name.trim(), emailClean, position).catch(err => {
@@ -500,6 +492,7 @@ app.post("/join", async (req, res) => {
 
 // POST /creator-apply — Handle creator applications
 app.post("/creator-apply", async (req, res) => {
+  if (!db) return res.status(500).json({ error: "Database not configured." });
   const { name, email, phone, portfolio, equipment } = req.body;
 
   if (!name || !email || !portfolio) {
@@ -509,15 +502,19 @@ app.post("/creator-apply", async (req, res) => {
   try {
     const emailClean = email.trim().toLowerCase();
 
-    const check = await pool.query("SELECT id FROM creators WHERE email = $1", [emailClean]);
-    if (check.rows.length > 0) {
+    const checkSnapshot = await db.collection("creators").where("email", "==", emailClean).limit(1).get();
+    if (!checkSnapshot.empty) {
       return res.status(409).json({ error: "Application already received with this email." });
     }
 
-    await pool.query(
-      "INSERT INTO creators (name, email, phone, portfolio, equipment) VALUES ($1, $2, $3, $4, $5)",
-      [name.trim(), emailClean, phone?.trim() || "", portfolio.trim(), equipment?.trim() || ""]
-    );
+    await db.collection("creators").add({
+      name: name.trim(),
+      email: emailClean,
+      phone: phone?.trim() || "",
+      portfolio: portfolio.trim(),
+      equipment: equipment?.trim() || "",
+      created_at: new Date().toISOString()
+    });
 
     console.log("New Creator Application: " + name.trim() + " <" + emailClean + ">");
     return res.status(201).json({ success: true, message: "Application received! We'll be in touch." });
@@ -529,12 +526,13 @@ app.post("/creator-apply", async (req, res) => {
 
 // GET /stats — Public count for frontend
 app.get("/stats", async (req, res) => {
+  if (!db) return res.json({ total_signups: 0, total_visits: 0, conversion_rate: 0 });
   try {
-    const signupRes = await pool.query("SELECT COUNT(*) FROM signups");
-    const visitRes = await pool.query("SELECT value FROM analytics WHERE key = 'visits'");
+    const signupCountSnapshot = await db.collection("signups").count().get();
+    const count = signupCountSnapshot.data().count;
 
-    const count = parseInt(signupRes.rows[0].count);
-    const visits = parseInt(visitRes.rows[0]?.value || 0);
+    const visitDoc = await db.collection("analytics").doc("visits").get();
+    const visits = visitDoc.exists ? (visitDoc.data().value || 0) : 0;
 
     return res.json({
       total_signups: count,
@@ -559,19 +557,25 @@ app.get("/signups", async (req, res) => {
   if (req.query.secret !== SECRET) {
     return res.status(401).json({ error: "Unauthorized." });
   }
+  if (!db) return res.status(500).json({ error: "Database not configured." });
   try {
-    const signupRes = await pool.query("SELECT * FROM signups ORDER BY created_at DESC");
-    const creatorRes = await pool.query("SELECT * FROM creators ORDER BY created_at DESC");
-    const visitRes = await pool.query("SELECT value FROM analytics WHERE key = 'visits'");
+    const signupSnapshot = await db.collection("signups").orderBy("created_at", "desc").get();
+    const signups = signupSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
 
-    const visits = parseInt(visitRes.rows[0]?.value || 0);
+    const creatorSnapshot = await db.collection("creators").orderBy("created_at", "desc").get();
+    const creators = creatorSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+    const visitDoc = await db.collection("analytics").doc("visits").get();
+    const visits = visitDoc.exists ? (visitDoc.data().value || 0) : 0;
+
     return res.json({
-      total: signupRes.rows.length,
+      total: signups.length,
       visits,
-      signups: signupRes.rows,
-      creators: creatorRes.rows
+      signups,
+      creators
     });
   } catch (err) {
+    console.error("Error fetching admin data:", err);
     return res.status(500).json({ error: "Error fetching signups" });
   }
 });
@@ -581,12 +585,17 @@ app.delete("/signup/:id", async (req, res) => {
   if (req.query.secret !== SECRET) {
     return res.status(401).json({ error: "Unauthorized." });
   }
+  if (!db) return res.status(500).json({ error: "Database not configured." });
   try {
-    const id = parseInt(req.params.id);
-    const result = await pool.query("DELETE FROM signups WHERE id = $1", [id]);
-    if (result.rowCount === 0) {
+    const id = req.params.id;
+    const docRef = db.collection("signups").doc(id);
+    const docSnap = await docRef.get();
+
+    if (!docSnap.exists) {
       return res.status(404).json({ error: "Signup not found." });
     }
+
+    await docRef.delete();
     return res.json({ success: true });
   } catch (err) {
     return res.status(500).json({ error: "Error deleting signup" });
@@ -598,9 +607,10 @@ app.get("/export-csv", async (req, res) => {
   if (req.query.secret !== SECRET) {
     return res.status(401).json({ error: "Unauthorized." });
   }
+  if (!db) return res.status(500).send("Database not configured.");
   try {
-    const signupRes = await pool.query("SELECT * FROM signups ORDER BY id ASC");
-    const signups = signupRes.rows;
+    const signupSnapshot = await db.collection("signups").orderBy("created_at", "asc").get();
+    const signups = signupSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
 
     const headers = ["id", "name", "email", "phone", "city", "source", "created_at"];
     const csvRows = [headers.join(",")];
@@ -618,20 +628,30 @@ app.get("/export-csv", async (req, res) => {
     res.setHeader("Content-Disposition", "attachment; filename=\"signups.csv\"");
     return res.send(csv);
   } catch (err) {
+    console.error("CSV Export error:", err);
     return res.status(500).send("Error generating CSV");
   }
 });
 
 // ── START ──
-app.listen(PORT, () => {
-  console.log("Server running at http://localhost:" + PORT);
-  console.log("View signups:    http://localhost:" + PORT + "/signups?secret=" + SECRET);
-  console.log("Export CSV:      http://localhost:" + PORT + "/export-csv?secret=" + SECRET);
-  console.log("Admin panel:     http://localhost:" + PORT + "/admin");
 
-  if (!process.env.GMAIL_USER || process.env.GMAIL_USER === "your_gmail@gmail.com") {
-    console.log("\n⚠️  EMAIL NOT CONFIGURED — Edit .env with your Gmail credentials");
-  } else {
-    console.log("✉️  Email: Configured for " + process.env.GMAIL_USER);
-  }
-});
+// Export the app for serverless functions (like Netlify)
+module.exports = app;
+
+// Only start the server natively if we are NOT running in a serverless environment
+const isServerless = process.env.NETLIFY === "true" || process.env.NOW_REGION != null || process.env.AWS_EXECUTION_ENV != null;
+
+if (!isServerless) {
+  app.listen(PORT, () => {
+    console.log("Server running at http://localhost:" + PORT);
+    console.log("View signups:    http://localhost:" + PORT + "/signups?secret=" + SECRET);
+    console.log("Export CSV:      http://localhost:" + PORT + "/export-csv?secret=" + SECRET);
+    console.log("Admin panel:     http://localhost:" + PORT + "/admin");
+
+    if (!process.env.GMAIL_USER || process.env.GMAIL_USER === "your_gmail@gmail.com") {
+      console.log("\n⚠️  EMAIL NOT CONFIGURED — Edit .env with your Gmail credentials");
+    } else {
+      console.log("✉️  Email: Configured for " + process.env.GMAIL_USER);
+    }
+  });
+}
