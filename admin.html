@@ -1080,7 +1080,7 @@
         if (!res.ok) throw new Error(data.error || "Failed");
         showToast("Test email sent! Check inbox.", "success");
       } catch (err) {
-        alert(`❌ Email Error: ${err.message}\n\nCheck: \n1. Render Environment Variables\n2. Gmail App Password\n3. Gmail Security Settings`);
+        alert(`❌ Email Error: ${err.message}\n\nCheck: \n1. Netlify Environment Variables\n2. Gmail App Password\n3. Gmail Security Settings`);
         showToast("Email failed", "error");
       }
     }
