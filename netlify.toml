@@ -42,3 +42,8 @@
   from = "/export-csv"
   to = "/.netlify/functions/api/export-csv"
   status = 200
+
+[[redirects]]
+  from = "/verify-secret"
+  to = "/.netlify/functions/api/verify-secret"
+  status = 200
